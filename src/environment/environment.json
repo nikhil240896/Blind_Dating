@@ -1,0 +1,24 @@
+{
+    "development": {
+        "PORT": 4000,
+        "MONGODB_URI": "mongodb+srv://priyankakridemo93:c8cfRdrj8wcLog9U@cluster0.wwro7.mongodb.net/communityWebAPP",
+        "secret_token": "itissecrettoken",
+        "crypto_secret_key": "assessmentcryptosecretkey",
+        "limit": 20,
+        "runUsingCluster": false,
+        "clientID": "1008593063287-2rfcrk4fp12s6c66rgh6ip3ebd80mdej.apps.googleusercontent.com",
+        "clientSecret": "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",
+        "callbackURL": "http://localhost:4000/api/user/auth/google/callback",
+        "TWILIO_ACCOUNT_SID": "ACedaac0dc70f63d8b65088215bd8d1a10",
+        "TWILIO_AUTH_TOKEN": "1b4b6c2f54fb2b3c04e47d07cab17902",
+        "TWILIO_PHONE_NUMBER": "+12183193137"
+    },
+    "prod": {
+        "PORT": 5000,
+        "MONGODB_URI": "mongodb+srv://priyankakridemo93:c8cfRdrj8wcLog9U@cluster0.wwro7.mongodb.net/communityWebAPP",
+        "secret_token": "itissecrettoken",
+        "crypto_secret_key": "assessmentcryptosecretkey",
+        "limit": 20,
+        "runUsingCluster": false
+    }
+}
