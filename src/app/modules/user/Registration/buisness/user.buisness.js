@@ -1,7 +1,7 @@
-const { msg } = require("../../../../config/message");
-const { generateAuthToken } = require("../../../util/generate.token");
-const { isValid } = require("../../../middleware/validator.middleware");
-const { sendSmsFromTwilio } = require("../../../util/springedge");
+const { msg } = require("../../../../../config/message");
+const { generateAuthToken } = require("../../../../util/generate.token");
+const { isValid } = require("../../../../middleware/validator.middleware");
+const { sendSmsFromTwilio } = require("../../../../util/springedge");
 
 const { User } = require("../models/user.model");
 const CryptoJS = require("crypto-js");

@@ -17,7 +17,7 @@ const UserSchema = new mongoose.Schema(
       type: String,
       // required: true,
       trim: true,
-      // unique: true,
+      unique: true,
     },
     countryCode: { type: Number, required: true, default: 91 }, // 91
     otp: { type: String, required: true, trim: true },
@@ -37,10 +37,10 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required:true,
     },
-    spokenLanguage:{
+    spokenLanguage:[{
       type: String,
       required:true,
-    },
+    }],
     gender:{
       type: String,
       enum: ['male', 'female','Others'],
