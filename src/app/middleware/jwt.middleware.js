@@ -1,4 +1,4 @@
-const { User } = require("../modules/user/models/user.model");
+const { User } = require("../modules/user/Registration/models/user.model");
 const { msg } = require("../../config/message");
 const { errorHandler } = require("../helpers/errorHandling.helper");
 const jwt = require("jsonwebtoken");
