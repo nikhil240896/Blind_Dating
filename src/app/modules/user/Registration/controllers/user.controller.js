@@ -7,7 +7,7 @@ const {
     verifyResetOtp,
     userProfile,
     updateUserProfile,
-  } = require("../buisness/user.buisness");
+  } = require("../business/user.buisness");
   
   exports.sendOTP = async (req) => await sendOTP(req.body);
   exports.verifyOTP = async (req) => await verifyOTP(req.body);
