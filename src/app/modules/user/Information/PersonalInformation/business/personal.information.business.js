@@ -1,7 +1,7 @@
 const {msg} = require("../../../../../../config/message");
-const { generateAuthToken } = require("../../../../util/generate.token");
-const { User } = require("../models/user.model");
+const { User } = require("../../../Registration/models/user.model");
 const CryptoJS = require("crypto-js");
+const { wrapAsync } = require("../../../../../helpers/router.helper");
 
 let validator = require("validator");
 
@@ -30,7 +30,7 @@ const fillInformations = async (body)=>{
     };
 };
 
-const submitUserData = wrapAsync(async (req, res) => {
+const submitUserData = (async (req, res) => {
     const userInfo = await fillInformations(req.body); // Validate and process information
 
     // Check if user already exists by phone number

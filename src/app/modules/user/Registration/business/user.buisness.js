@@ -104,7 +104,7 @@ const verifyOTP = async (body) => {
 };
 
 const login = async (body) => {
-  const { userId, password, fcmToken } = body;
+  const { userId, password ,fcmToken} = body;
 
   if (!isValid(userId)) throw "userId is required";
   if (!isValid(password)) throw "password is required";
@@ -119,8 +119,9 @@ const login = async (body) => {
   const bytes = CryptoJS.AES.decrypt(
     foundUser.password,
     process.env.crypto_secret_key
-  );
+  )
   const originalText = bytes.toString(CryptoJS.enc.Utf8);
+  console.log(originalText, "================================")
   if (originalText == password) {
     foundUser.fcmToken = fcmToken;
     await foundUser.save();

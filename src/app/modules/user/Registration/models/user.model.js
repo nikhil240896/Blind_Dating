@@ -26,16 +26,16 @@ const UserSchema = new mongoose.Schema(
     password: { type: String, required: true, trim: true },
     age:{
       type:Number,
-      required:true,
+      // required:true,
       min:18,
     },
     currentCity:{
       type:String,
-      required:true,
+      // required:true,
     },
     homeTown:{
       type: String,
-      required:true,
+      // required:true,
     },
     spokenLanguage:[{
       type: String,

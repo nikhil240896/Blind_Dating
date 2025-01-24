@@ -62,8 +62,9 @@ app.get("/", (req, res) => {
   }
 });
 
-//Mapping all modules path and path-handler
+// Mapping all modules path and path-handler
 routes.map((route) => {
+  console.log(`Registering route: ${route.path}`); // Log the route being registered
   app.use(route.path, route.handler);
 });
 
