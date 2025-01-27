@@ -9,8 +9,11 @@ const {
 
 const {
   submitUserData,
+  getUserData,
 } = require("../controller/personal.information.controller");
 
 router.post("/submitUserData", userAuthenticate, wrapAsync(submitUserData));
+router.get("/getUserData", userAuthenticate, wrapAsync(getUserData));
+
 
 module.exports = router;

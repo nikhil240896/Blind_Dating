@@ -2,7 +2,12 @@ const mongoose = require("mongoose");
 
 const UserSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true },
+    firstName: { type: String, required: true, trim: true },
+    lastName:{
+      type: String,
+      required: true,
+      trim: true,
+    },
     phone: {
       type: String,
       required: true,
@@ -24,33 +29,60 @@ const UserSchema = new mongoose.Schema(
     otpDate: { type: Date, required: true },
     isVerified: { type: Boolean, default: false },
     password: { type: String, required: true, trim: true },
-    age:{
-      type:Number,
+    age: {
+      type: Number,
       // required:true,
-      min:18,
+      min: 18,
     },
-    currentCity:{
-      type:String,
-      // required:true,
-    },
-    homeTown:{
+    currentCity: {
       type: String,
       // required:true,
     },
-    spokenLanguage:[{
+    homeTown: {
       type: String,
-      required:true,
-    }],
-    gender:{
+      // required:true,
+    },
+    spokenLanguage: [
+      {
+        type: String,
+        required: true,
+      },
+    ],
+    language:{
       type: String,
-      enum: ['male', 'female','Others'],
+      // enum: ["English", "Hindi", "Spanish", "French", "Chinese"],   
       trim: true,
     },
-    occupation:{
+    yourAge:{
       type:String,
-      enum:[ 'Undergraduate ',' Postgraduate ',' WorkingProfessional','Entrepreneur',
-      ' homemaker ',' selfemployed ',' taking-a-break' ],
       trim:true,
+    },
+    State:{
+      type:String,
+    },
+    City:{
+      type:String,
+    },
+    Country:{
+      type: String,
+    },
+    gender: {
+      type: String,
+      enum: ["male", "female", "Others"],
+      trim: true,
+    },
+    occupation: {
+      type: String,
+      // enum: [
+      //   "Undergraduate ",
+      //   " Postgraduate ",
+      //   " WorkingProfessional",
+      //   "Entrepreneur",
+      //   " Homemaker ",
+      //   "Selfemployed ",
+      //   "Taking-a-break",
+      // ],   
+      trim: true,
     },
     resetPassword: { type: String, trim: true },
     roleId: { type: Number, default: 0 }, // 0 for user , 1 for admin
@@ -64,7 +96,6 @@ const UserSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-
 
 const User = mongoose.model("User", UserSchema);
 module.exports = { User };
