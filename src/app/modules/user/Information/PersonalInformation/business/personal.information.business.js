@@ -113,7 +113,6 @@ const getUserData = async (user) => {
   if (!user) {
     throw new Error("User not authenticated");
   }
-  try {
     return {
       msg: msg.success,
       data: {
@@ -132,12 +131,36 @@ const getUserData = async (user) => {
         occupation: user.occupation,
       },
     };
-  } catch (error) {
-    throw new Error(error.message);
-  }
+  
 };
+
+
+const updateUserData = async (user, updatedData) => {
+  if (!user) {
+    throw new Error("User not authenticated");
+  }
+    user.firstName = updatedData.firstName || user.firstName;
+    user.lastName = updatedData.lastName || user.lastName;
+    user.language = updatedData.language || user.language;
+    user.yourAge = updatedData.yourAge || user.yourAge;
+    user.State = updatedData.State || user.State;
+    user.City = updatedData.City || user.City;
+    user.Country = updatedData.Country || user.Country;
+    user.spokenLanguage = updatedData.spokenLanguage || user.spokenLanguage;
+    user.gender = updatedData.gender || user.gender;
+    user.occupation = updatedData.occupation || user.occupation;
+    user.updatedAt = new Date(); 
+    await user.save();
+
+    return {
+      msg: msg.success,
+    }
+};
+
+
 
 module.exports = {
   submitUserData,
   getUserData,
+  updateUserData,
 };

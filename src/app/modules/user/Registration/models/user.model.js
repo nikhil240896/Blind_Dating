@@ -20,7 +20,6 @@ const UserSchema = new mongoose.Schema(
     },
     userName: {
       type: String,
-      // required: true,
       trim: true,
       unique: true,
     },
@@ -72,16 +71,7 @@ const UserSchema = new mongoose.Schema(
       trim: true,
     },
     occupation: {
-      type: String,
-      // enum: [
-      //   "Undergraduate ",
-      //   " Postgraduate ",
-      //   " WorkingProfessional",
-      //   "Entrepreneur",
-      //   " Homemaker ",
-      //   "Selfemployed ",
-      //   "Taking-a-break",
-      // ],   
+      type: String,   
       trim: true,
     },
     resetPassword: { type: String, trim: true },
