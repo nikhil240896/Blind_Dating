@@ -157,10 +157,38 @@ const updateUserData = async (user, updatedData) => {
     }
 };
 
+const deleteUserData = async (user) => {
+
+  if (!user) {
+    return {
+      status: 'error',
+      message: 'User not found',
+    };
+  }
+  user.firstName = null;
+  user.lastName = null;
+  user.email = null;
+  user.language = null;
+  user.yourAge = null;
+  user.State = null;
+  user.City = null;
+  user.Country =null
+  user.occupation = null;
+  user.gender = null;
+  user.spokenLanguage = null;
+
+  await user.save();
+  return {
+    status: 'success',
+    message: 'User form data deleted successfully.',
+  };
+};
+
 
 
 module.exports = {
   submitUserData,
   getUserData,
   updateUserData,
+  deleteUserData,
 };

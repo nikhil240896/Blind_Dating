@@ -9,7 +9,7 @@ const CryptoJS = require("crypto-js");
 let validator = require("validator");
 
 const sendOTP = async (body) => {
-  let { name, phone, countryCode = 91, password, userName, roleId = 0 } = body;
+  let {  phone, countryCode = 91, password, userName, roleId = 0 } = body;
 
   let check = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
 
