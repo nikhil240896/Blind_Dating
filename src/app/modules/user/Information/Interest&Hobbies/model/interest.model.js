@@ -7,17 +7,17 @@ const userSchema = new mongoose.Schema({
     trim: true,
   },
   Venue: {
-    type: String.prototype,
+    type: String,
     enum: ["All girls", "Yes"],
     trim: true,
   },
   Budget: {
     type: String,
     enum: ["500 INR or below", "500 INR to 1200 INR", "Above 1200 INR"],
-    required: true, // Make sure a budget category is selected
+    required: true,
     trim: true,
   },
 });
 
-const User = mongoose.model("User", userSchema);
-module.exports = { User };
+const userInterest = mongoose.model("UserInterest", userSchema);
+module.exports = { userInterest };
