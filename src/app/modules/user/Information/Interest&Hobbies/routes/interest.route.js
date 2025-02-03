@@ -8,9 +8,10 @@ const {
 }=require("../../../../../middleware/jwt.middleware");
 
 const{
-    submitUserInterest
+    submitUserInterest,
+    getUserInterest,
 }=require("../controller/interest.controller");
 
 router.post("/submitUserInterest", userAuthenticate, wrapAsync(submitUserInterest));
-
+router.get("/getUserInterest", userAuthenticate, wrapAsync(getUserInterest));
 module.exports=router;
