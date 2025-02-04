@@ -36,7 +36,7 @@ const getPersonality = async (userId) => {
     error.status = 404;
     throw error;
   }
-  const { Group_Setting,Pets,You_go_out,Spend_Weekends, _id } =Personality;
+  const { Group_Setting,Pets,You_go_out,Spend_Weekends, _id } =userInterestData;
   return {
     success: true,
     data: { Group_Setting,Pets,You_go_out,Spend_Weekends, _id },
