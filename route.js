@@ -2,6 +2,8 @@ const login_Route = require('./src/app/modules/user/Registration/routes/user.rou
 const personalInformation_Route = require('./src/app/modules/user/Information/PersonalInformation/routes/personal.information.routes');
 const InterestHobbies_Route = require('./src/app/modules/user/Information/Social_Preferences/routes/interest.route');
 const personality_Route = require('./src/app/modules/user/Information/Personalities_Lifestyle/routes/personality.route');
+const hobbies_Route = require('./src/app/modules/user/Information/Hobbies/routes/hobbies.route');
+
 module.exports=[
     {
         path:'/api/users',
@@ -18,5 +20,9 @@ module.exports=[
     {
         path:'/api/personality',
         handler:personality_Route,
+    },
+    {
+        path:'/api/Hobbies',
+        handler:hobbies_Route,
     }
 ];

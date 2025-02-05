@@ -17,6 +17,9 @@ const msg = {
   unauthorisedRequest: "Unauthorised request",
   actionForbidden:
     "This action is forbidden. You don't have permission to do this",
+    updateProfile: "You are not authorized to update this profile",
+  updatePassword: "You are not authorized to update this password", 
+  ALREADY_SUBMITTED:"Data is already submitted once",
 };
 
 module.exports = { msg };

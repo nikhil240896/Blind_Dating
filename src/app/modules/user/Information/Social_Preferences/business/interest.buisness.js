@@ -14,6 +14,14 @@ const submitUserInterest = async (body, user) => {
     userId: user._id,
   });
 
+  const existingHobbies = await userInterest.findOne({ userId: user._id });
+  if (existingHobbies) {
+    return{
+      message: msg.ALREADY_SUBMITTED,
+      data:newUserInterest,
+    }
+  }
+
   await newUserInterest.save();
 
   return {

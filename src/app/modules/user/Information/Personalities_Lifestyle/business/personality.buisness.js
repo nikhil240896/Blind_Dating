@@ -14,6 +14,15 @@ const submitPersonality = async (body, user) => {
     userId: user._id,
   });
 
+  const existingHobbies = await Personality.findOne({ userId: user._id });
+  if (existingHobbies) {
+    // throw new Error(msg.ALREADY_SUBMITTED);
+    return{
+      message: msg.ALREADY_SUBMITTED,
+      data:newUserInterest,
+    }
+  }
+
   await newUserInterest.save();
 
   return {
