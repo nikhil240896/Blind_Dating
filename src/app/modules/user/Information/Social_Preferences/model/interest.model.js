@@ -3,10 +3,15 @@ const mongoose = require("mongoose");
 const userSchema = new mongoose.Schema({
   Diet: {
     type: String,
-    enum: ["Food Only", "Alcohol", "Both"],
+    enum: ["Veg Only" ,"Non-Veg Only" ,"No Restrictions"],
     trim: true,
   },
-  Venue: {
+  Venues:{
+    type:String,
+    enum:["Food only", "Alochol","Both"],
+    trim : true,
+  },
+  All_girls: {
     type: String,
     enum: ["All girls", "Yes"],
     trim: true,
