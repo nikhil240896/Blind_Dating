@@ -1,19 +1,19 @@
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema({
-  hobbies: {
+  hobbies: [{
     type: String,
     trim: true,
-  },
-  Movies: {
+  }],
+  Movies:[ {
     type: String,
     trim: true,
-  },
-  Music: {
+  }],
+  Music: [{
     type: String,
     required: true,
     trim: true,
-  },
+  }],
   Cuisine: {
     type: String,
     required: true,
