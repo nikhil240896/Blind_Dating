@@ -20,6 +20,7 @@ const msg = {
     updateProfile: "You are not authorized to update this profile",
   updatePassword: "You are not authorized to update this password", 
   ALREADY_SUBMITTED:"Data is already submitted once",
+  BLOG_POSTED:"Blog Posted successfully",
 };
 
 module.exports = { msg };
