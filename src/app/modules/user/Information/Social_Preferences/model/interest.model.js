@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema({
     enum: ["Veg Only" ,"Non-Veg Only" ,"No Restrictions"],
     trim: true,
   },
-  Venues:{
+  Venue:{
     type:String,
     enum:["Food only", "Alochol","Both"],
     trim : true,

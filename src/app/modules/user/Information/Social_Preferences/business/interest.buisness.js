@@ -38,16 +38,16 @@ const getUserInterest = async (userId) => {
   }
   const userInterestData = await userInterest
     .findOne({ userId })
-    .select("Diet Venue Budget _id");
+    .select("Diet Venue All_girls Budget _id");
   if (!userInterestData) {
     const error = new Error("User interest data not found");
     error.status = 404;
     throw error;
   }
-  const { Diet, Venue, Budget, _id } = userInterestData;
+  const { Diet, Venue, All_girls ,Budget, _id } = userInterestData;
   return {
     success: true,
-    data: { Diet, Venue, Budget, _id },
+    data: { Diet, Venue,All_girls, Budget, _id },
   };
 };
 
@@ -67,6 +67,7 @@ const updateUserInterest = async (userId, body) => {
   // Update the user interest data with the provided body
   userInterestData.Diet = body.Diet || userInterestData.Diet;
   userInterestData.Venue = body.Venue || userInterestData.Venue;
+  userInterestData.All_girls = body.All_girls || userInterestData.All_girls;
   userInterestData.Budget = body.Budget || userInterestData.Budget;
 
   // Save the updated user interest data
