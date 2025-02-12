@@ -40,7 +40,7 @@ const getRestaurantName = async (user)=>{
     }
 
     return restaurants;
-  }
+};
 
 const updateRestaurantName = async(body)=>{
 
@@ -77,7 +77,7 @@ const updateRestaurantName = async(body)=>{
       message: "Restaurant details updated successfully",
       restaurant: restaurant,
     };
-  };
+};
 
   module.exports = {
     createLoginId,
