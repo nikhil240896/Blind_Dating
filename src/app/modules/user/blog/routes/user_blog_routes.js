@@ -7,17 +7,21 @@ const{
     userAuthenticate,
     creatorAuthenticate,
     authuthenticate,
+    adminAuthenticate
 }= require("../../../../middleware/jwt.middleware");
 
 const{
     submitBlog,
     getBlog,
+    getBlogByUserName,
     updateBlog,
     deleteBlog,
 }= require("../controller/user.blog.controller");
 
 router.post("/submitBlog",userAuthenticate, upload, wrapAsync(submitBlog));
 router.get("/getBlog", userAuthenticate, wrapAsync(getBlog));
-router.put("/updateBlog", userAuthenticate, wrapAsync(updateBlog));
-router.delete ("/deleteBlog", userAuthenticate, wrapAsync(deleteBlog));
+router.get("/getBlogByUserName/:username", userAuthenticate, wrapAsync(getBlogByUserName));
+// router.put("/updateBlog", userAuthenticate, wrapAsync(updateBlog));
+// router.delete ("/deleteBlog", userAuthenticate, wrapAsync(deleteBlog));
+
 module.exports=router;
