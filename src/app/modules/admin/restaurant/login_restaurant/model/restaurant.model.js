@@ -24,7 +24,18 @@ const userSchema = new mongoose.Schema({
         type:String,
         required:true,
         trim:true,
-    }
+    },
+  location: {
+            type: {
+              type: String, // "Point"
+              enum: ["Point"],
+              // required: true,
+            },
+            coordinates: {
+              type: [Number], // [longitude, latitude]
+              // required: true,
+            },
+    },
 });
 
 const admin_Restaurant= mongoose.model('Restaurant',userSchema);
