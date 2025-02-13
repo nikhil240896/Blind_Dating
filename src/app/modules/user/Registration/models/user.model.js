@@ -157,6 +157,10 @@ const UserSchema = new mongoose.Schema(
     Country: {
       type: String,
     },
+    hobbies: [{
+      type: String,
+      trim: true,
+    }],
     gender: {
       type: String,
       enum: ["male", "female", "Others"],

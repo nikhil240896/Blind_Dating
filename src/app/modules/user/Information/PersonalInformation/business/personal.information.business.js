@@ -122,6 +122,7 @@ const validateRequiredFields = (body) => {
     "occupation",
     "gender",
     "spokenLanguage",
+    "hobbies",
     "lat",
     "lng",
   ];
@@ -144,6 +145,7 @@ const fillInformations = async (body) => {
     occupation,
     gender,
     spokenLanguage,
+    hobbies,
     lat,
     lng,
   } = body;
@@ -169,6 +171,7 @@ const fillInformations = async (body) => {
     occupation,
     gender,
     spokenLanguage,
+    hobbies,
     location,
   };
 };
@@ -192,6 +195,7 @@ const submitUserData = async (body) => {
     existingUser.gender = userInfo.gender;
     existingUser.spokenLanguage = userInfo.spokenLanguage;
     existingUser.location = userInfo.location;
+    existingUser.hobbies=userInfo.hobbies;
 
     await existingUser.save();
     return {
@@ -211,6 +215,7 @@ const submitUserData = async (body) => {
       gender: userInfo.gender,
       spokenLanguage: userInfo.spokenLanguage,
       location: userInfo.location,
+      hobbies:userInfo.hobbies,
     });
 
     await newUser.save();
@@ -242,6 +247,7 @@ const getUserData = async (user) => {
       gender: user.gender,
       occupation: user.occupation,
       location: user.location,
+      hobbies:user.hobbies,
     },
   };
 };
@@ -260,6 +266,7 @@ const updateUserData = async (user, updatedData) => {
   user.spokenLanguage = updatedData.spokenLanguage || user.spokenLanguage;
   user.gender = updatedData.gender || user.gender;
   user.occupation = updatedData.occupation || user.occupation;
+  user.hobbies  = updatedData.hobbies || user.hobbies;
   user.updatedAt = new Date();
   await user.save();
 
