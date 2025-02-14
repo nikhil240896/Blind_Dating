@@ -105,13 +105,13 @@ const verifyOTP = async (body) => {
 };
 
 const login = async (body) => {
-  const { userId, password ,fcmToken} = body;
+  const { userName, password ,fcmToken} = body;
 
-  if (!isValid(userId)) throw "userId is required";
+  if (!isValid(userName)) throw "userName is required";
   if (!isValid(password)) throw "password is required";
 
   let foundUser = await User.findOne({
-    $or: [{ userName: userId }, { phone: userId }],
+    $or: [{ userName: userName }, { phone: userName }],
     isDeleted: false,
     isVerified: true,
   });
