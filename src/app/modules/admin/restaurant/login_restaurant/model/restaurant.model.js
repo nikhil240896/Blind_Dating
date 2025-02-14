@@ -29,13 +29,14 @@ const userSchema = new mongoose.Schema({
             type: {
               type: String, // "Point"
               enum: ["Point"],
-              // required: true,
+              default: "Point"
             },
             coordinates: {
               type: [Number], // [longitude, latitude]
-              // required: true,
             },
     },
+  acceptedBooking: { type: Boolean, default: false },  // If restaurant accepts a booking
+  available: { type: Boolean, default: true },
 });
 
 const admin_Restaurant= mongoose.model('Restaurant',userSchema);

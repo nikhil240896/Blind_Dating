@@ -1,6 +1,8 @@
 const { msg } = require("../../../../../../config/message");
 const { admin_Restaurant } = require("../model/restaurant.model");
+const {Booking } = require("../../../../user/restaurant_booking/model/booking.model");
 const bcrypt = require("bcryptjs");
+const { request } = require("express");
 
 const createLoginId = async (Body, user) => {
   const { restaurantName, location, gstNumber, username, password } = Body;
@@ -90,8 +92,49 @@ const updateRestaurantName = async (body) => {
   };
 };
 
+
+const acceptBooking = async (params) => {
+  
+  const booking = await Booking.findById(params.id);
+
+  if (!booking) {
+    throw new Error('Booking not found');
+  }
+
+    // Mark the current booking as accepted
+    booking.status = 'accepted';
+    booking.restaurantId = booking.restaurantId;
+    await booking.save();
+
+     // Automatically decline all other pending bookings for this user at other restaurants
+  await Booking.deleteMany(
+    { userId: booking.userId, status: 'pending', restaurantId: { $ne: booking.restaurantId } },
+    { status: 'declined' }
+  );
+
+  // Update the restaurant to show it has accepted the booking
+  const restaurant = await admin_Restaurant.findById(booking.restaurantId);
+  restaurant.acceptedBooking = true;
+  restaurant.available = false; // No longer available to accept new bookings
+  await restaurant.save();
+
+  // Notify the user about the accepted booking
+  await Notification.create({
+    userId: booking.userId,
+    restaurantId: booking.restaurantId,
+    message: 'Your booking has been accepted.',
+  });
+
+  return {
+    message: "Restaurant details updated successfully",
+    restaurant: restaurant,
+  };
+};
+
 module.exports = {
   createLoginId,
   getRestaurantName,
   updateRestaurantName,
+  acceptBooking
+  
 };
