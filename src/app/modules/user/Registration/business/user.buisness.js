@@ -19,7 +19,8 @@ const sendOTP = async (body) => {
 
   if (!validator.isMobilePhone(phone)) throw msg.invalidPhone;
 
-  userName = userName || null;
+  // userName = userName || null;
+  if(!isValid(userName)) throw "userName is required";
 
   const foundUser = await User.findOne({
     $or: [{ phone: phone }, { userName: userName }],
@@ -53,7 +54,7 @@ const sendOTP = async (body) => {
   body.otpDate = newDate;
 
   const createuser = await User.findOneAndUpdate(
-    { $or: [{ phone: phone }, { userName: userName }], isVerified: false },
+    { $or: [{ phone: phone }, { userName: userName }] },
     { $set: body },
     { new: true, upsert: true }
   );

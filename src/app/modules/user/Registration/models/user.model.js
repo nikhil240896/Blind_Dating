@@ -182,21 +182,20 @@ const UserSchema = new mongoose.Schema(
 
     // Geo-location fields
     location: {
-      type: {
-        type: String, // "Point"
+      type: { 
+        type: String, 
         enum: ["Point"],
-        // required: true,
+        default: "Point"
       },
       coordinates: {
         type: [Number], // [longitude, latitude]
-        // required: true,
-      },
-    },
+      }
+    }
   },
   { timestamps: true }
 );
 
-UserSchema.index({ location: "2dsphere" });
+//UserSchema.index({ location: "2dsphere" });
 
 const User = mongoose.model("User", UserSchema);
 module.exports = { User };
