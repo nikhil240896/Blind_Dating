@@ -1,69 +1,101 @@
 const { TableBooking } = require("../model/tablebooking.model");
 const { admin_Restaurant } = require("../../../restaurant/login_restaurant/model/restaurant.model");
-const { User } = require("");
+const { User } = require("../../../../user/Registration/models/user.model");
 
-const createTableBooking = async (req, res) => {
-  const {
-    userId,
-    restaurantId,
-    numberOfPeople,
-    date,
-    time,
-    specialRequest,
-    userLocation,
-  } = req.body;
+// const createTableBooking = async (body, user) => {
+//   const { restaurantId, tableId, bookingDate, bookingTime } = body;
 
-  if (!userId || !restaurantId || !numberOfPeople || !date || !time) {
-    return res.status(400).json({
-      message:
-        "All fields (userId, restaurantId, numberOfPeople, date, time) are required.",
+//   const restaurant = await admin_Restaurant.findOne({
+//     _id: restaurantId,
+//   });
+  
+//   if (!restaurant) {
+//     return {
+//       message: "Restaurant not found",
+//     };
+//   }
+
+//   const userLocation = user.location.coordinates;
+//   const restaurantLocation = restaurant.location.coordinates;
+//   const distance = calculateDistance(userLocation, restaurantLocation);
+
+//   if (distance > 3) {
+//     return {
+//       message: "You are too far away from the restaurant",
+//     };
+//   }
+
+//   const newTableBooking = new TableBooking({
+//     userId: user._id,
+//     restaurantId,
+//     tableId,
+//     bookingDate,
+//     bookingTime,
+//   });
+// };
+
+
+const createTableBooking = async (body, user) => {
+  try {
+    const { restaurantId, bookingDate, bookingTime } = body;
+
+    const restaurant = await admin_Restaurant.findById(restaurantId);
+    if (!restaurant) {
+      return { message: "Restaurant not found" };
+    }
+
+    const userLocation = user.location.coordinates;
+    const restaurantLocation = restaurant.location.coordinates;
+    const distance = calculateDistance(userLocation, restaurantLocation);
+
+    if (distance > 3) {
+      return { message: "You are too far away from the restaurant" };
+    }
+
+    let existingBookings = await TableBooking.find({
+      restaurantId,
+      date: bookingDate,
+      time: bookingTime,
+    }).populate("userId");
+
+    let maleCount = existingBookings.filter(b => b.userId.gender === "male").length;
+    let femaleCount = existingBookings.filter(b => b.userId.gender === "female").length;
+
+    if ((user.gender === "male" && maleCount >= 3) || (user.gender === "female" && femaleCount >= 3)) {
+      return { message: "Gender balance already reached on this table" };
+    }
+
+    if (existingBookings.length > 0) {
+      let firstUser = existingBookings[0].userId;
+      let ageDiff = Math.abs(user.age - firstUser.age);
+      if (ageDiff > 2) {
+        return { message: "Your age does not match the criteria" };
+      }
+
+      let hobbyMatch = user.hobbies.some(hobby => firstUser.hobbies.includes(hobby));
+      if (!hobbyMatch) {
+        return { message: "You must have at least one hobby in common" };
+      }
+    }
+
+    const newBooking = new TableBooking({
+      userId: user._id,
+      restaurantId,
+      numberOfPeople: 6 - (existingBookings.length + 1),
+      date: bookingDate,
+      time: bookingTime,
+      status: "pending",
     });
+
+    await newBooking.save();
+    return { message: "Table booked successfully", booking: newBooking };
+  } catch (error) {
+    console.error(error);
+    return { message: "Error creating booking" };
   }
-
-  if (
-    !userLocation ||
-    !userLocation.coordinates ||
-    userLocation.coordinates.length !== 2
-  ) {
-    return res.status(400).json({
-      message:
-        "Invalid user location format. It should be [longitude, latitude].",
-    });
-  }
-
-  const restaurant = await admin_Restaurant.findById(restaurantId);
-
-  if (!restaurant) {
-    return res.status(404).json({ message: "Restaurant not found." });
-  }
-
-  const userCoordinates = userLocation.coordinates;
-  const restaurantCoordinates = restaurant.location.coordinates;
-
-  const distance = calculateDistance(userCoordinates, restaurantCoordinates);
-
-  if (distance > 2) {
-    return res.status(400).json({
-      message: "The restaurant is more than 2 km away from your location.",
-    });
-  }
-
-  const newBooking = new TableBooking({
-    userId: userId,
-    restaurantId: restaurantId,
-    numberOfPeople: numberOfPeople,
-    date: date,
-    time: time,
-    specialRequest: specialRequest || null,
-  });
-
-  await newBooking.save();
-
-  return res.status(201).json({
-    message: "Table booked successfully.",
-    booking: newBooking,
-  });
 };
+
+
 
 const calculateDistance = (userLocation, restaurantLocation) => {
   const [userLongitude, userLatitude] = userLocation;
