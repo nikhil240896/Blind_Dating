@@ -1,6 +1,35 @@
 const { msg } = require("../../../../../../config/message");
 const { Hobbies } = require("../model/hobbies.model");
+const { User } = require("../../../Registration/models/user.model");
 const { isValid } = require("../../../../../middleware/validator.middleware");
+
+// const submitHobbies = async (body, user) => {
+//   console.log("Received body:", body);
+
+//   if (!isValid(body)) {
+//     throw new Error(msg.INVALID_DATA);
+//   }
+//   const newUserInterest = new Hobbies({
+//     ...body,
+//     userId: user._id,
+//   });
+//   const existingHobbies = await Hobbies.findOne({ userId: user._id });
+//   if (existingHobbies) {
+//     // throw new Error(msg.ALREADY_SUBMITTED);
+//     return{
+//       message: msg.ALREADY_SUBMITTED,
+//       data:newUserInterest,
+//     }
+//   }
+//   await newUserInterest.save();
+//   return {
+//     success: true,
+//     message: msg.INTEREST_SUBMITTED_SUCCESSFULLY,
+//     data: newUserInterest,
+//   };
+// };
+
+
 
 const submitHobbies = async (body, user) => {
   console.log("Received body:", body);
@@ -8,25 +37,38 @@ const submitHobbies = async (body, user) => {
   if (!isValid(body)) {
     throw new Error(msg.INVALID_DATA);
   }
-  const newUserInterest = new Hobbies({
-    ...body,
+
+  // Ensure hobbies, Movies, and Music are stored as arrays
+  const formattedBody = {
+    hobbies: Array.isArray(body.hobbies) ? body.hobbies : [body.hobbies].filter(Boolean),
+    Movies: Array.isArray(body.Movies) ? body.Movies : [body.Movies].filter(Boolean),
+    Music: Array.isArray(body.Music) ? body.Music : [body.Music].filter(Boolean),
+    Cuisine: body.Cuisine,
     userId: user._id,
-  });
+  };
+
   const existingHobbies = await Hobbies.findOne({ userId: user._id });
   if (existingHobbies) {
-    // throw new Error(msg.ALREADY_SUBMITTED);
-    return{
+    return {
       message: msg.ALREADY_SUBMITTED,
-      data:newUserInterest,
-    }
+      data: existingHobbies,
+    };
   }
+
+  const newUserInterest = new Hobbies(formattedBody);
   await newUserInterest.save();
+
   return {
     success: true,
     message: msg.INTEREST_SUBMITTED_SUCCESSFULLY,
     data: newUserInterest,
   };
 };
+
+module.exports = { submitHobbies };
+
+
+
 
 const getHobbies = async (userId) => {
   if (!userId) {
