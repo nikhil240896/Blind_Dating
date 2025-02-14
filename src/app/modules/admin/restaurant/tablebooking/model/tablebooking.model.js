@@ -15,6 +15,7 @@ const tableBookingSchema = new mongoose.Schema(
     numberOfPeople: {
       type: Number,
       required: true,
+      default: 6,
     },
     date: {
       type: Date,
