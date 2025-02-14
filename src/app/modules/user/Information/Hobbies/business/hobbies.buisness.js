@@ -56,7 +56,14 @@ const submitHobbies = async (body, user) => {
   }
 
   const newUserInterest = new Hobbies(formattedBody);
-  await newUserInterest.save();
+
+  const findUser = await User.findOne({ _id: user._id });
+  findUser.hobbies = body.hobbies;
+
+  const userInterestPromise =  newUserInterest.save();
+  const saveUserPromise =  findUser.save();
+
+  await Promise.all([userInterestPromise, saveUserPromise]);
 
   return {
     success: true,

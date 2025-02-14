@@ -7,8 +7,6 @@ const routes = require("./route");
 const mongoose = require("./src/app/db/mongoose");
 const port = process.env.PORT || 3000;
 
-const { MongoClient } = require("mongodb");
-
 const passport = require("passport");
 const session = require("express-session");
 const app = express();
@@ -70,47 +68,6 @@ routes.map((route) => {
   app.use(route.path, route.handler);
 });
 
-const localURI = "mongodb://localhost:27017/mydb";
-const cloudURI = "mongodb+srv://priyankakridemo93:c8cfRdrj8wcLog9U@cluster0.wwro7.mongodb.net/communityWebAPP";
-async function migrateData() {
-    const localClient = new MongoClient(localURI);
-    const cloudClient = new MongoClient(cloudURI);
-    try {
-        // Connect to both databases
-        await localClient.connect();
-        await cloudClient.connect();
-        console.log("Connected to both databases");
-        // Get database instances
-        const localDB = localClient.db("communityWebAPP");
-        const cloudDB = cloudClient.db("communityWebAPP");
-        // Get all collections
-        const collections = await localDB.listCollections().toArray();
-        for (const collectionInfo of collections) {
-            const collectionName = collectionInfo.name;
-            console.log(`Migrating collection: ${collectionName}`);
-            const localCollection = localDB.collection(collectionName);
-            const cloudCollection = cloudDB.collection(collectionName);
-            // Fetch all documents
-            const documents = await localCollection.find().toArray();
-            if (documents.length > 0) {
-                // Insert into cloud database
-                await cloudCollection.insertMany(documents);
-                console.log(`Migrated ${documents.length} documents to ${collectionName}`);
-            } else {
-                console.log(`No documents found in ${collectionName}`);
-            }
-        }
-        console.log("Migration completed successfully!");
-    } catch (error) {
-        console.error("Error during migration:", error);
-    } finally {
-        await localClient.close();
-        await cloudClient.close();
-        console.log("Connections closed");
-    }
-}
-// Run the migration
-// migrateData();
 
 server.listen(port, '0.0.0.0', () => {
   console.log(`server is running on port ${port}`);
