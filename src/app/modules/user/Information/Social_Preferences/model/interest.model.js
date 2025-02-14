@@ -13,7 +13,7 @@ const userSchema = new mongoose.Schema({
   },
   All_girls: {
     type: String,
-    enum: ["All girls", "Yes"],
+    enum: ["No", "Yes"],
     trim: true,
   },
   Budget: {

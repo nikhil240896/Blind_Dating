@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const networkSchema = new mongoose.Schema({
     funNightOut: {
-        type: Boolean,
+        type: String,
         required: true
     },
     networking: {
