@@ -45,9 +45,11 @@ const fillInformations = async (body) => {
     Country,
     occupation,
     gender,
+    hobbies,
     spokenLanguage,
     lat,
     lng,
+
   } = body;
 
   if (isNaN(yourAge) || yourAge < 18) {
