@@ -84,8 +84,8 @@ const groupUsers = async () => {
         const groupSize = totalUsers % 6 <= totalUsers % 8 ? 6 : 8;
 
         // Separate users by gender
-        let males = users.filter((user) => user.gender === "male");
-        let females = users.filter((user) => user.gender === "female");
+        let males = users.filter((user) => user.gender === "Male");
+        let females = users.filter((user) => user.gender === "Female");
 
         let createdGroups = 0;
 
