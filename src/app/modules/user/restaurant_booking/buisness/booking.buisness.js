@@ -154,15 +154,15 @@ const createBooking = async (body, user) => {
     );
 
     // Optional: Notify all restaurants (if you have a notification system)
-    await Promise.all(
-      nearbyRestaurants.map(async (restaurant) => {
-        await Notification.create({
-          userId,
-          restaurantId: restaurant._id,
-          message: `New booking request from user ${userId}.`,
-        });
-      })
-    );
+    // await Promise.all(
+    //   nearbyRestaurants.map(async (restaurant) => {
+    //     await Notification.create({
+    //       userId,
+    //       restaurantId: restaurant._id,
+    //       message: `New booking request from user ${userId}.`,
+    //     });
+    //   })
+    // );
 
     return {
       success: true,

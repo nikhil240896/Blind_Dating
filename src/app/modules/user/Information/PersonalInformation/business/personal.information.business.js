@@ -46,7 +46,6 @@ const fillInformations = async (body) => {
     occupation,
     gender,
     spokenLanguage,
-    hobbies,
     lat,
     lng,
   } = body;

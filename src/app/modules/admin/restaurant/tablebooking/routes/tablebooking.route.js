@@ -8,3 +8,5 @@ const {
 }= require("../../../../../middleware/jwt.middleware");
 
 router.post("/create", wrapAsync(createTableBooking));
+
+module.exports = router;

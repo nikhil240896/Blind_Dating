@@ -119,11 +119,11 @@ const acceptBooking = async (params) => {
   await restaurant.save();
 
   // Notify the user about the accepted booking
-  await Notification.create({
-    userId: booking.userId,
-    restaurantId: booking.restaurantId,
-    message: 'Your booking has been accepted.',
-  });
+  // await Notification.create({
+  //   userId: booking.userId,
+  //   restaurantId: booking.restaurantId,
+  //   message: 'Your booking has been accepted.',
+  // });
 
   return {
     message: "Restaurant details updated successfully",
