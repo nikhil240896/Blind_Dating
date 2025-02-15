@@ -6,6 +6,7 @@ const hobbies_Route = require('./src/app/modules/user/Information/Hobbies/routes
 const networking_Route = require('./src/app/modules/user/Information/Networking/routes/networking.route');
 const blog_Route = require("./src/app/modules/user/blog/routes/user_blog_routes");
 const admin_route = require("./src/app/modules/admin/restaurant/login_restaurant/route/restaurant.route");
+const tableBooking_Route = require("./src/app/modules/admin/restaurant/tablebooking/routes/tablebooking.route");
 
 
 module.exports=[
@@ -40,5 +41,9 @@ module.exports=[
     {
         path:'/api/admin/restaurant_login',
         handler: admin_route,
+    },
+    {
+        path:'/api/admin/tableBooking',
+        handler: tableBooking_Route,
     }
 ];
