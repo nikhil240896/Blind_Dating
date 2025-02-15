@@ -47,10 +47,10 @@ module.exports=[
         path:'/api/admin/tableBooking',
         handler: tableBooking_Route,
     },
-    {
-        path:'/api/groupUser',
-        handler: groupUser_Route,
-    }, 
+    // {
+    //     path:'/api/groupUser',
+    //     handler: groupUser_Route,
+    // }, 
     {
         path: '/api/user/booking',
         handler: user_booking_route,

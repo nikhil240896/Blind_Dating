@@ -64,7 +64,8 @@ const { Booking } = require('../../../../user/restaurant_booking/model/booking.m
 
 
 const groupUsers = async () => {
-    const approvedBookings = await Booking.find({ status: "approved", grouped: false }).populate("userId");
+    const approvedBookings = await Booking.find({ status: "accepted", grouped: false }).populate("userId");
+    //console.log("=============== Ran after 1 min ===================", approvedBookings)
 
     const restaurantGroups = {};
 

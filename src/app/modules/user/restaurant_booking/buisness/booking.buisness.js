@@ -2,7 +2,7 @@ const { msg } = require("../../../../../config/message");
 const { Booking } = require("../model/booking.model");
 const {isValid}= require("../../../../middleware/validator.middleware");
 const { calculateDistance } = require("../../../../util/calculateDistance");
-const { Restaurant } = require("../../../admin/restaurant/login_restaurant/model/restaurant.model");
+const { admin_Restaurant } = require("../../../admin/restaurant/login_restaurant/model/restaurant.model");
 
 // const createBooking = async (body, user) => {
 
@@ -116,8 +116,9 @@ const { Restaurant } = require("../../../admin/restaurant/login_restaurant/model
 // };
 
 
-const createBooking = async (body, user) => {
+const createBooking = async (user) => {
   try {
+    //console.log("Creating booking for user=================:", user);
     const userId = user._id;
     const userLocation = user.location?.coordinates;
 
@@ -126,7 +127,7 @@ const createBooking = async (body, user) => {
     }
 
     // Find all restaurants within 3 km
-    const nearbyRestaurants = await Restaurant.aggregate([
+    const nearbyRestaurants = await admin_Restaurant.aggregate([
       {
         $geoNear: {
           near: { type: "Point", coordinates: userLocation },
@@ -136,6 +137,8 @@ const createBooking = async (body, user) => {
         },
       },
     ]);
+
+    console.log("Nearby restaurants:============================", nearbyRestaurants);
 
     if (nearbyRestaurants.length === 0) {
       return { success: false, message: "No venue found within 3 km" };

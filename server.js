@@ -73,7 +73,6 @@ routes.map((route) => {
 
 cron.schedule("0 0 * * 3", groupUsers);
 
-
 server.listen(port, '0.0.0.0', () => {
   console.log(`server is running on port ${port}`);
 });
