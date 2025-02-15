@@ -10,6 +10,7 @@ const {
     createLoginId,
     getRestaurantName,
     updateRestaurantName,
+    getBookings,
     acceptBooking
 } = require("../controller/restaurant.controller");
 

@@ -1,6 +1,6 @@
-const { msg } = require("../../../../../../config/message");
+const { msg } = require("../../../../../config/message");
 const { Booking } = require("../model/booking.model");
-const {isValid}= require("../../../../../middleware/validator.middleware");
+const {isValid}= require("../../../../middleware/validator.middleware");
 const { calculateDistance } = require("../../../../util/calculateDistance");
 const { Restaurant } = require("../../../admin/restaurant/login_restaurant/model/restaurant.model");
 
@@ -148,7 +148,6 @@ const createBooking = async (body, user) => {
           userId,
           restaurantId: restaurant._id,
           status: "pending",
-          bookingDate: body.bookingDate,
         });
       })
     );

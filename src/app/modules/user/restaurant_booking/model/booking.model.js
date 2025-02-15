@@ -7,7 +7,7 @@ const bookingSchema = new Schema({
   restaurantId: { type: Schema.Types.ObjectId, ref: 'Restaurant' },
   status: { type: String, enum: ['pending', 'accepted', 'declined'], default: 'pending' },
   grouped: { type: Boolean, default: false },
-  bookingDate: { type: Date, required: true },
+  bookingDate: { type: Date, required: true, default: Date.now },
   createdAt: { type: Date, default: Date.now }
 });
 
