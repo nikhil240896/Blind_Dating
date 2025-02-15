@@ -44,7 +44,7 @@ const UserSchema = new mongoose.Schema(
     spokenLanguage: [
       {
         type: String,
-        required: true,
+        // required: true,
       },
     ],
     language: {
@@ -71,7 +71,7 @@ const UserSchema = new mongoose.Schema(
     }],
     gender: {
       type: String,
-      enum: ["male", "female", "Others"],
+      enum: ["Male", "Female", "Others"],
       trim: true,
     },
     occupation: {
