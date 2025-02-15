@@ -16,6 +16,7 @@ const {
 router.post("/createLoginId", adminAuthenticate, wrapAsync(createLoginId));
 router.get("/getRestaurantName", adminAuthenticate, wrapAsync(getRestaurantName));
 router.put("/updateRestaurantName", adminAuthenticate, wrapAsync(updateRestaurantName));
-router.put("/acceptBooking/:id", adminAuthenticate, wrapAsync(acceptBooking));
+router.get("/getBookings", adminAuthenticate, wrapAsync(getBookings));
+router.get("/acceptBooking/:id", adminAuthenticate, wrapAsync(acceptBooking));
 
 module.exports = router;

@@ -7,7 +7,8 @@ const networking_Route = require('./src/app/modules/user/Information/Networking/
 const blog_Route = require("./src/app/modules/user/blog/routes/user_blog_routes");
 const admin_route = require("./src/app/modules/admin/restaurant/login_restaurant/route/restaurant.route");
 const tableBooking_Route = require("./src/app/modules/admin/restaurant/tablebooking/routes/tablebooking.route");
-
+const groupUser_Route = require("./src/app/modules/admin/restaurant/groupusers/routes/groupusers.route");
+const user_booking_route = require("./src/app/modules/user/restaurant_booking/routes/booking.route");
 
 module.exports=[
     {
@@ -45,5 +46,13 @@ module.exports=[
     {
         path:'/api/admin/tableBooking',
         handler: tableBooking_Route,
+    },
+    {
+        path:'/api/groupUser',
+        handler: groupUser_Route,
+    }, 
+    {
+        path: '/api/user/booking',
+        handler: user_booking_route,
     }
 ];

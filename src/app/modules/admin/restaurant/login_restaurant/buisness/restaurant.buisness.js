@@ -1,6 +1,6 @@
 const { msg } = require("../../../../../../config/message");
 const { admin_Restaurant } = require("../model/restaurant.model");
-const {Booking } = require("../../../../user/restaurant_booking/model/booking.model");
+const { Booking } = require("../../../../user/restaurant_booking/model/booking.model");
 const bcrypt = require("bcryptjs");
 const { request } = require("express");
 
@@ -34,9 +34,9 @@ const createLoginId = async (Body, user) => {
     GSTnumber: gstNumber,
     id: username,
     password: hashedPassword,
-    location:{
-      type:"Point",
-   coordinates:location.coordinates
+    location: {
+      type: "Point",
+      coordinates: location.coordinates
     }
   });
 
@@ -92,21 +92,37 @@ const updateRestaurantName = async (body) => {
   };
 };
 
+const getBookings = async (user) => {
+
+  const pendingBookings = await Booking.find({
+    restaurantId: user._id,
+    status: "pending",
+  }).populate("userId", "name age gender hobbies"); // Populate user details
+
+  if (!pendingBookings || pendingBookings.length === 0) {
+    throw new Error("No pending bookings found.");
+  }
+
+  return {
+    message: msg.success,
+    pendingBookings,
+  }
+}
 
 const acceptBooking = async (params) => {
-  
+
   const booking = await Booking.findById(params.id);
 
   if (!booking) {
     throw new Error('Booking not found');
   }
 
-    // Mark the current booking as accepted
-    booking.status = 'accepted';
-    booking.restaurantId = booking.restaurantId;
-    await booking.save();
+  // Mark the current booking as accepted
+  booking.status = 'accepted';
+  booking.restaurantId = booking.restaurantId;
+  await booking.save();
 
-     // Automatically decline all other pending bookings for this user at other restaurants
+  // Automatically decline all other pending bookings for this user at other restaurants
   await Booking.deleteMany(
     { userId: booking.userId, status: 'pending', restaurantId: { $ne: booking.restaurantId } },
     { status: 'declined' }
@@ -126,7 +142,7 @@ const acceptBooking = async (params) => {
   // });
 
   return {
-    message: "Restaurant details updated successfully",
+    message: msg.success,
     restaurant: restaurant,
   };
 };
@@ -135,6 +151,7 @@ module.exports = {
   createLoginId,
   getRestaurantName,
   updateRestaurantName,
+  getBookings,
   acceptBooking
-  
+
 };
