@@ -4,6 +4,7 @@ const http = require("http");
 const cron = require("node-cron");
 const bodyParser = require("body-parser");
 const { env } = require("./src/environment/environment");
+const {groupUsers} = require("./src/app/modules/admin/restaurant/groupusers/business/groupusers.business")
 const routes = require("./route");
 const mongoose = require("./src/app/db/mongoose");
 const port = process.env.PORT || 3000;
@@ -70,7 +71,7 @@ routes.map((route) => {
 });
 
 
-//cron.schedule("0 0 * * 3", groupUsers);
+cron.schedule("0 0 * * 3", groupUsers);
 
 
 server.listen(port, '0.0.0.0', () => {
