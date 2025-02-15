@@ -3,6 +3,7 @@ const { admin_Restaurant } = require("../model/restaurant.model");
 const { Booking } = require("../../../../user/restaurant_booking/model/booking.model");
 const bcrypt = require("bcryptjs");
 const { request } = require("express");
+const { generateAuthToken } = require("../../../../../util/generate.token");
 
 const createLoginId = async (Body, user) => {
   const { restaurantName, location, gstNumber, username, password } = Body;
@@ -48,6 +49,31 @@ const createLoginId = async (Body, user) => {
   };
 };
 
+const loginRestaurant = async (body) => {
+  const { username, password } = body;
+
+  if (!username || !password) {
+    throw new Error("Both username and password are required.");
+  }
+
+  const restaurant = await admin_Restaurant.findOne({ Name: username });
+  
+  if (!restaurant) {
+    throw new Error("Invalid username or password.");
+  }
+
+  const verifyPassword = await bcrypt.compare(password, restaurant.password);
+
+  if (!verifyPassword) {
+    throw new Error("Invalid username or password.");
+  }
+
+  return {
+    message: msg.success,
+    token: await generateAuthToken(restaurant),
+  }
+}
+
 const getRestaurantName = async (user) => {
   const restaurants = await admin_Restaurant.find({});
   if (!restaurants || restaurants.length === 0) {
@@ -92,12 +118,12 @@ const updateRestaurantName = async (body) => {
   };
 };
 
-const getBookings = async (user) => {
+const getPendingBookings = async (user) => {
 
   const pendingBookings = await Booking.find({
     restaurantId: user._id,
     status: "pending",
-  }).populate("userId", "name age gender hobbies"); // Populate user details
+  }).populate("userId", "firstName lastName yourAge gender hobbies"); // Populate user details
 
   if (!pendingBookings || pendingBookings.length === 0) {
     throw new Error("No pending bookings found.");
@@ -106,6 +132,25 @@ const getBookings = async (user) => {
   return {
     message: msg.success,
     pendingBookings,
+  }
+}
+
+const getAcceptedBookings  = async (user) => {
+  try {
+    const acceptedBookings = await Booking.find({ restaurantId: user._id, status: "accepted" })
+      .populate("userId", "firstName lastName yourAge gender hobbies"); // Populate user details
+
+    if (acceptedBookings.length === 0) {
+      return res.status(404).json({ message: "No accepted bookings found" });
+    }
+
+    return {
+      message : msg.success,
+      data : acceptedBookings
+    }
+
+  } catch (error) {
+    res.status(500).json({ message: "Error retrieving accepted bookings", error: error.message });
   }
 }
 
@@ -149,9 +194,11 @@ const acceptBooking = async (params) => {
 
 module.exports = {
   createLoginId,
+  loginRestaurant,
   getRestaurantName,
   updateRestaurantName,
-  getBookings,
+  getPendingBookings,
+  getAcceptedBookings,
   acceptBooking
 
 };
