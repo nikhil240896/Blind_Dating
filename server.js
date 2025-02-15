@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const http = require("http");
+const cron = require("node-cron");
 const bodyParser = require("body-parser");
 const { env } = require("./src/environment/environment");
 const routes = require("./route");
@@ -67,6 +68,9 @@ routes.map((route) => {
   console.log(`Registering route: ${route.path}`); // Log the route being registered
   app.use(route.path, route.handler);
 });
+
+
+//cron.schedule("0 0 * * 3", groupUsers);
 
 
 server.listen(port, '0.0.0.0', () => {
