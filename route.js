@@ -9,6 +9,7 @@ const admin_route = require("./src/app/modules/admin/restaurant/login_restaurant
 const tableBooking_Route = require("./src/app/modules/admin/restaurant/tablebooking/routes/tablebooking.route");
 const groupUser_Route = require("./src/app/modules/admin/restaurant/groupusers/routes/groupusers.route");
 const user_booking_route = require("./src/app/modules/user/restaurant_booking/routes/booking.route");
+const user_rating_route = require("./src/app/modules/user/ratings/routes/user.rating.routes");
 
 module.exports=[
     {
@@ -54,5 +55,9 @@ module.exports=[
     {
         path: '/api/user/booking',
         handler: user_booking_route,
+    }, 
+    {
+        path: '/api/user/rating',
+        handler: user_rating_route,
     }
 ];

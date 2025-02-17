@@ -2,6 +2,7 @@ const { Group } = require('../model/groupusers.model');
 const { User } = require('../../../../user/Registration/models/user.model');
 const { Restaurant } = require('../../../../admin/restaurant/login_restaurant/model/restaurant.model');
 const { Booking } = require('../../../../user/restaurant_booking/model/booking.model');
+const { getNextWednesday, getNextWednesdayIST } = require('../../../../../util/getNextWednesday');
 
 
 // const groupUsers = async () => {
@@ -64,6 +65,7 @@ const { Booking } = require('../../../../user/restaurant_booking/model/booking.m
 
 
 const groupUsers = async () => {
+    console.log("==========================>>>>>>>>>>>>>>>>>>>>")
     const approvedBookings = await Booking.find({ status: "accepted", grouped: false }).populate("userId");
     //console.log("=============== Ran after 1 min ===================", approvedBookings)
 
@@ -110,7 +112,7 @@ const groupUsers = async () => {
             if (maxAge - minAge > 2) continue; // Skip if age difference > 2 years
 
             // Create a new group
-            await Group.create({ restaurantId, users: tempGroup.map((u) => u._id), size: groupSize });
+            await Group.create({ restaurantId, users: tempGroup.map((u) => u._id), size: groupSize, meetingDate : getNextWednesday()}); // getNextWednesday
 
             // Mark these users as grouped
             await Booking.updateMany(
