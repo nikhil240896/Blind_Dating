@@ -1,6 +1,7 @@
 const { msg } = require("../../../../../config/message");
 const { Booking } = require("../model/booking.model");
-const {isValid}= require("../../../../middleware/validator.middleware");
+const { Group } = require("../../../admin/restaurant/groupusers/model/groupusers.model");
+const { isValid } = require("../../../../middleware/validator.middleware");
 const { calculateDistance } = require("../../../../util/calculateDistance");
 const { admin_Restaurant } = require("../../../admin/restaurant/login_restaurant/model/restaurant.model");
 
@@ -167,17 +168,51 @@ const createBooking = async (user) => {
     // );
 
     return {
-      success: true,
+      success: msg.success,
       message: `Bookings created for ${bookings.length} restaurants`,
       //bookings,
     };
   } catch (error) {
-    console.error("Error creating booking:", error);
     return { success: false, message: "Something went wrong" };
   }
 };
 
+const getLatestBooking = async (user) => {
+  try {
+    const latestBooking = await Booking.findOne({ userId: user._id, status: 'accepted', grouped: true }).sort({ createdAt: -1 }).populate('restaurantId', 'Name location GSTnumber');
+  
+    if (!latestBooking) throw new Error('No accepted grouped bookings found');
+  
+  
+    return {
+      success: msg.success,
+      latestBooking: latestBooking,
+    };
+  } catch (error) {
+    return { success: false, message: "Something went wrong" };
+  }
+
+}
+
+const getAllBookingsWithGroupMemebers = async (user) => {
+  try {
+    const userId = user._id;
+  
+    const groups = await Group.find({ users : { $in : [userId] } }).populate('users', 'userName firstName lastName occupation gender hobbies');
+  
+    if(!groups || groups.length === 0) throw new Error('No booking group found');
+  
+    return {
+      success: msg.success,
+      groups: groups,
+    };
+  } catch (error) {
+    return { success: false, message: "Something went wrong" };
+  }
+}
 
 module.exports = {
   createBooking,
+  getLatestBooking, 
+  getAllBookingsWithGroupMemebers
 };
