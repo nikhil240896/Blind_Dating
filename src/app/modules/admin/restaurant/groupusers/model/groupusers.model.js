@@ -4,7 +4,8 @@
     restaurantId: { type: mongoose.Schema.Types.ObjectId, ref: "Restaurant", required: true },
     users: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     size: { type: Number, enum: [6, 8], required: true },
-    createdAt : { type : Date, default : Date.now}
+    meetingDate : { type : Date, required: true },
+    createdAt : { type : Date, default : Date.now},
   });
 
   const Group = mongoose.model("Group", GroupSchema);
