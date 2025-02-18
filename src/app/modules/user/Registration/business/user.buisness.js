@@ -124,7 +124,7 @@ const login = async (body) => {
   const originalText = bytes.toString(CryptoJS.enc.Utf8);
   console.log(originalText, "================================")
   if (originalText == password) {
-    foundUser.fcmToken = fcmToken;
+    foundUser.userFcmToken = fcmToken;
     await foundUser.save();
     return {
       message: "ok",
