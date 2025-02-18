@@ -747,7 +747,7 @@ const groupUsers = async () => {
                 if (commonHobbies.length === 0) continue; // Skip if no common hobby
 
                 // Ensure age difference within 2 years
-                const ages = tempGroup.map(user => Number(user.yourAge));
+                const ages = tempGroup.map(user => user.yourAge);
                 const ageDifference = Math.max(...ages) - Math.min(...ages);
                 if (ageDifference > 3) continue; // Skip if age difference > 3 years
 
@@ -892,7 +892,7 @@ const groupUsers = async () => {
             }
         }
     } catch (error) {
-        console.log("An error occurred =======", error.stack);
+        console.log("An error occurred hii =======", error.stack);
     }
 };
 
