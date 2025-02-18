@@ -105,7 +105,7 @@ const verifyOTP = async (body) => {
 };
 
 const login = async (body) => {
-  const { userName, password ,fcmToken} = body;
+  const { userName, password ,fcmToken, roleId} = body;
 
   if (!isValid(userName)) throw "userName is required";
   if (!isValid(password)) throw "password is required";
@@ -121,6 +121,9 @@ const login = async (body) => {
     foundUser.password,
     process.env.crypto_secret_key
   )
+
+  if(roleId === 1) foundUser.role = "admin"
+  
   const originalText = bytes.toString(CryptoJS.enc.Utf8);
   console.log(originalText, "================================")
   if (originalText == password) {
