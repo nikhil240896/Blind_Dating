@@ -76,8 +76,8 @@ routes.map((route) => {
 // cron.schedule("0 10 * * 3", groupUsers); // runs every Wednesday at 10:00 AM
 
 setTimeout(() => {
-  //cron.schedule("* * * * *", groupUsers);
-}, 2000);
+  cron.schedule("* * * * *", groupUsers);
+}, 1000);
 
 server.listen(port, '0.0.0.0', () => {
   console.log(`server is running on port ${port}`);
