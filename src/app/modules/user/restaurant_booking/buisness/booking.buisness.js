@@ -127,13 +127,13 @@ const createBooking = async (user) => {
       return { success: false, message: "User location is missing or invalid" };
     }
 
-    // Find all restaurants within 3 km
+    // Find all restaurants within 2 km
     const nearbyRestaurants = await admin_Restaurant.aggregate([
       {
         $geoNear: {
           near: { type: "Point", coordinates: userLocation },
           distanceField: "distance",
-          maxDistance: 3000, // 3 km radius
+          maxDistance: 2000, // 2 km radius
           spherical: true,
         },
       },
@@ -142,7 +142,7 @@ const createBooking = async (user) => {
     console.log("Nearby restaurants:============================", nearbyRestaurants);
 
     if (nearbyRestaurants.length === 0) {
-      return { success: false, message: "No venue found within 3 km" };
+      return { success: false, message: "No venue found within 2 km" };
     }
 
     // Create a booking for each nearby restaurant

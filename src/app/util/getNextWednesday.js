@@ -41,4 +41,12 @@ const getNextWednesdayIST = () => {
     return now;
 };
 
-module.exports = { getNextWednesday, getNextWednesdayIST }
+const getNextWednesdayNew = () => {
+    let date = new Date();
+    let day = date.getDay();
+    let daysToAdd = day <= 3 ? (3 - day) : (10 - day); // If today is Wed, keep it, otherwise find next Wed
+    date.setDate(date.getDate() + daysToAdd);
+    return date;
+};
+
+module.exports = { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew }
