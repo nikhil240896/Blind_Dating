@@ -13,8 +13,8 @@ const {
     getRestaurantName,
     updateRestaurantName,
     getPendingBookings,
-    getAcceptedBookings,
-    acceptBooking
+    updateBooking,
+    getAcceptedBookings
 } = require("../controller/restaurant.controller");
 
 router.post("/createLoginId", adminAuthenticate, wrapAsync(createLoginId));
@@ -22,7 +22,7 @@ router.post('/loginRestaurant', wrapAsync(loginRestaurant)); // restaurantAuthen
 router.get("/getRestaurantName", adminAuthenticate, wrapAsync(getRestaurantName));
 router.put("/updateRestaurantName", adminAuthenticate, wrapAsync(updateRestaurantName));
 router.get("/getPendingBookings", restaurantAuthenticate, wrapAsync(getPendingBookings));
+router.get("/updateBooking/:id", restaurantAuthenticate, wrapAsync(updateBooking));
 router.get("/getAcceptedBookings", restaurantAuthenticate, wrapAsync(getAcceptedBookings));
-router.get("/acceptBooking/:id", restaurantAuthenticate, wrapAsync(acceptBooking));
 
 module.exports = router;

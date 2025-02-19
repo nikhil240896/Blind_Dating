@@ -141,18 +141,21 @@ const getPendingBookings = async (user) => {
 }
 
 
-const acceptBooking = async (params, body) => {
+const updateBooking = async (params, body) => {
 
-    // const booking = await RestaurantAssignment.findById(params.id);
+    const booking = await RestaurantAssignment.findById(params.id);
 
-    // if (!booking) {
-    //   throw new Error('Booking not found');
-    // }
+    if (!booking) {
+      throw new Error('Booking not found');
+    }
 
-    // // Mark the current booking as accepted
-    // booking.status = 'accepted';
-    // booking.restaurantId = booking.restaurantId;
-    // await booking.save();
+    if(body.status === "Reject") {
+      booking.status = "Reject";
+    }
+
+    if(body.status === "Accept") {
+      booking.status = "Accept";
+    }
 
     // // Automatically decline all other pending bookings for this user at other restaurants
     // await Booking.deleteMany(
@@ -233,7 +236,7 @@ module.exports = {
   getRestaurantName,
   updateRestaurantName,
   getPendingBookings,
+  updateBooking,
   getAcceptedBookings,
-  acceptBooking,
   sendGroupNotifications
 };
