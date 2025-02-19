@@ -1,9 +1,12 @@
 const { msg } = require("../../../../../../config/message");
 const { admin_Restaurant } = require("../model/restaurant.model");
+const { Group } = require("../../groupusers/model/groupusers.model")
 const { Booking } = require("../../../../user/restaurant_booking/model/booking.model");
 const bcrypt = require("bcryptjs");
 const { request } = require("express");
 const { generateAuthToken } = require("../../../../../util/generate.token");
+const { getFcmTokensForRestaurants } = require("../../../../../util/getFcmTokensForRestaurants");
+const { sendFirebaseNotification } = require("../../../../../util/sendFirebaseNotification");
 
 const createLoginId = async (Body, user) => {
   const { restaurantName, location, gstNumber, username, password } = Body;
@@ -192,6 +195,33 @@ const acceptBooking = async (params) => {
   };
 };
 
+const sendGroupNotifications = async () => {
+  try {
+    // Fetch all groups that need notifications
+    const groups = await Group.find({ groupAcceptedByRestaurant: false }).select("restaurantId");
+    if (!groups.length) {
+      return { message: "No groups found for notification." }
+    }
+
+    // Extract all restaurant IDs (including duplicates)
+    const restaurantIds = groups.map(group => group.restaurantId);
+
+    // Fetch FCM tokens for these restaurant IDs
+    const fcmTokens = await getFcmTokensForRestaurants(restaurantIds);
+
+    const title = "New Group Assigned";
+    const body = "Your restaurant has been assigned a new group. Please review.";
+
+    // Send notifications
+    await sendFirebaseNotification(fcmTokens, title, body);
+  } catch (error) {
+    console.error("Error in sendGroupNotifications:", error.message);
+    return {
+      message: "An error occurred while sending notification.",
+    }
+  }
+};
+
 module.exports = {
   createLoginId,
   loginRestaurant,
@@ -199,6 +229,6 @@ module.exports = {
   updateRestaurantName,
   getPendingBookings,
   getAcceptedBookings,
-  acceptBooking
-
+  acceptBooking,
+  sendGroupNotifications
 };
