@@ -79,7 +79,7 @@ const UserSchema = new mongoose.Schema(
       trim: true,
     },
     isDeleted: { type: Boolean, default: false },
-    userFcmToken : { type : String, required : true },
+    userFcmToken : { type : String,  }, // required : true
 
     // Geo-location fields
     location: {
