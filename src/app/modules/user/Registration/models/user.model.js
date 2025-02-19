@@ -3,11 +3,7 @@ const mongoose = require("mongoose");
 const UserSchema = new mongoose.Schema(
   {
     firstName: { type: String, trim: true },
-    lastName: {
-      type: String,
-      // required: true,
-      trim: true,
-    },
+    lastName: { type: String, trim: true },
     phone: {
       type: String,
       required: true,
@@ -30,21 +26,17 @@ const UserSchema = new mongoose.Schema(
     password: { type: String, required: true, trim: true },
     age: {
       type: Number,
-      // required:true,
       min: 18,
     },
     currentCity: {
       type: String,
-      // required:true,
     },
     homeTown: {
       type: String,
-      // required:true,
     },
     spokenLanguage: [
       {
         type: String,
-        // required: true,
       },
     ],
     language: {
@@ -87,6 +79,7 @@ const UserSchema = new mongoose.Schema(
       trim: true,
     },
     isDeleted: { type: Boolean, default: false },
+    userFcmToken : { type : String, required : true },
 
     // Geo-location fields
     location: {

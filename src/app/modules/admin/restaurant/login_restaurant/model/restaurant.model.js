@@ -27,19 +27,20 @@ const restaurantSchema = new mongoose.Schema({
   },
   roleId: {
     type: Number,
-    required: true, // (Optional) Ensure roleId is always provided
-    default: 2,     // (Optional) Set a default value if needed
+    required: true, 
+    default: 2,     
   },
   location: {
     type: {
-      type: String, // "Point"
+      type: String, 
       enum: ["Point"],
       default: "Point"
     },
     coordinates: {
-      type: [Number], // [longitude, latitude]
+      type: [Number], 
     },
   },
+  restaurantFcmToken : { type : String, required : true },
   acceptedBooking: { type: Boolean, default: false },  // If restaurant accepts a booking
   available: { type: Boolean, default: true },
 });
