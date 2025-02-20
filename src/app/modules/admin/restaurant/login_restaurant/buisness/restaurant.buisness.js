@@ -129,7 +129,7 @@ const updateRestaurantName = async (body) => {
 
 const getPendingBookings = async (user) => {
 
-  const pendingBookings = await RestaurantAssignment.find({ restaurantId: user._id, status: "Pending" });
+  const pendingBookings = await RestaurantAssignment.find({ restaurantId: user._id, status: "Pending" }).sort({ createdAt : -1 });
 
   if (!pendingBookings || pendingBookings.length === 0) {
     return { message: "No pending bookings found." }
@@ -143,7 +143,7 @@ const getPendingBookings = async (user) => {
 
 const getAcceptedBookings = async (user) => {
 
-  const acceptedBookings = await RestaurantAssignment.find({ restaurantId: user._id, status: "Accept" });
+  const acceptedBookings = await RestaurantAssignment.find({ restaurantId: user._id, status: "Accept" }).sort({ createdAt : -1 });
 
   if (!acceptedBookings || acceptedBookings.length === 0) {
     return { message: "No accepted bookings found" };
@@ -158,7 +158,7 @@ const getAcceptedBookings = async (user) => {
 
 const getRejectedBookings = async (user) => {
 
-  const rejectBookings = await RestaurantAssignment.find({ restaurantId: user._id, status: "Reject" });
+  const rejectBookings = await RestaurantAssignment.find({ restaurantId: user._id, status: "Reject" }).sort({ createdAt : -1 });
 
   if (!rejectBookings || rejectBookings.length === 0) {
     return { message: "No rejected bookings found." }
