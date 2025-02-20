@@ -9,11 +9,18 @@ const createRating = async (body, user, params) => {
 
   const { punctuality, politeness } = body;
 
+  if (punctuality === undefined || politeness === undefined) {
+    return { message: 'punctuality and politeness are required.' };
+  }
+
+  if (punctuality < 1 || punctuality > 5 || politeness < 1 || politeness > 5) {
+    return { message: 'punctuality and politeness must be between 1 and 5.' };
+  }
+
   const existingRating = await Rating.findOne({ ratedUser, ratedBy });
+
   if (existingRating) {
-    return {
-      message: 'you have already rated this user.'
-    }
+    return { message: 'you have already rated this user.' }
   }
 
   const newRating = new Rating({
