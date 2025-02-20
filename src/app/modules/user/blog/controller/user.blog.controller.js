@@ -1,39 +1,7 @@
-// const{
-//     submitBlog,
-//     getBlog,
-//     getBlogByUserName,
-//     updateBlog,
-//     deleteBlog,
-// }=require("../buisness/user.blog.buisness");
-
-// exports.submitBlog = async (req) => await submitBlog(req.body, req.user);
-// exports.getBlog = async (req) => await getBlog(req.user);
-// exports.getBlogByUserName= async (req) => await getBlogByUserName(req.user);  
 
 const BlogPost = require('../models/user.blog.model');
 
 const blogController = {
-  // Create a new blog post 
-//   createPost: async (req, res) => {
-//     try {
-//       const { title, content, image } = req.body;
-
-//       const blogPost = new BlogPost({
-//         title,
-//         content,
-//         author: req.user.id,
-//         image,
-//         publishedAt: new Date()
-//       });
-
-//       await blogPost.save();
-//       res.status(201).json(blogPost);
-//     } catch (error) {
-//       res.status(400).json({ error: error.message });
-//     }
-//   },
-
-
 
 createPost: async (req, res) => {
     try {
