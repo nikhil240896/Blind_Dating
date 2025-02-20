@@ -499,6 +499,8 @@ const {
 
 // 1
 
+
+
 const groupUsers = async () => {
     try {
         const approvedBookings = await Booking.aggregate([

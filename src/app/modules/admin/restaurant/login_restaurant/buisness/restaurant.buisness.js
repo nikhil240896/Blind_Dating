@@ -237,8 +237,8 @@ const updateBooking = async (params, body, user) => {
 
 const getMembersOfSingleGroup = async (params, user) => {
 
-  const groupId = params.id;
-  const groupMembers = await Group.findOne({_id : groupId}).populate("users");
+  const groupId = params.id; // .populate('users', 'userName firstName lastName occupation gender hobbies');
+  const groupMembers = await Group.findOne({_id : groupId}).populate('users', 'userName firstName lastName occupation gender hobbies');
 
   if (!groupMembers || groupMembers?.users?.length === 0) {
     return { message: "No memeber found." }

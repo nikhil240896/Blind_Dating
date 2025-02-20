@@ -76,7 +76,7 @@ routes.map((route) => {
 
 //cron.schedule("0 0 * * 3", groupUsers); // // runs every Wednesday at 12:00 AM
 //cron.schedule("* * * * *", groupUsers);  // runs after every 1 min
-// cron.schedule("0 10 * * 3", groupUsers); // runs every Wednesday at 10:00 AM
+// cron.schedule("0 10 * * 3", assignRestaurantsToGroups); // runs every Wednesday at 10:00 AM
 
 setTimeout(() => {
   //cron.schedule("* * * * *", createGroups);
