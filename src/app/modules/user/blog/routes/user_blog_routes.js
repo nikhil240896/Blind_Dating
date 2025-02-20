@@ -14,13 +14,13 @@ const blogController = require('../controller/user.blog.controller');
 
 //USER
 
-router.get('/getBlog', userAuthenticate, blogController.getAllPosts);
-router.get('/getBlog/:id', userAuthenticate, blogController.getPost);
+router.get('/getBlog', authuthenticate, blogController.getAllPosts);
+router.get('/getBlog/:id', authuthenticate, blogController.getPost);
 
 //ADMIN
 router.post('/submitBlog', adminAuthenticate, blogController.createPost);
-router.get('/getBlog', adminAuthenticate, blogController.getAllPosts);
-router.get('/getBlog/:id', adminAuthenticate, blogController.getPost);
+// router.get('/getBlog', adminAuthenticate, blogController.getAllPosts);
+// router.get('/getBlog/:id', adminAuthenticate, blogController.getPost);
 router.put('/updatePosts/:id', adminAuthenticate,blogController.updatePost);
 router.delete('/deletePosts/:id', adminAuthenticate, blogController.deletePost);  
 
