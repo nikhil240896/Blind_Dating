@@ -46,7 +46,7 @@ const createLoginId = async (Body, user) => {
     }
   });
 
-  await newRestaurant.save();
+  await newRestaurant.save({ validateBeforeSave : false });
 
   return {
     message: "Restaurant login created successfully",
