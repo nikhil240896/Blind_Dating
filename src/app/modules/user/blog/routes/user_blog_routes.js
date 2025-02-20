@@ -11,6 +11,13 @@ const express = require('express');
 const router = express.Router();
 const blogController = require('../controller/user.blog.controller');
 
+
+//USER
+
+router.get('/getBlog', userAuthenticate, blogController.getAllPosts);
+router.get('/getBlog/:id', userAuthenticate, blogController.getPost);
+
+//ADMIN
 router.post('/submitBlog', adminAuthenticate, blogController.createPost);
 router.get('/getBlog', adminAuthenticate, blogController.getAllPosts);
 router.get('/getBlog/:id', adminAuthenticate, blogController.getPost);
