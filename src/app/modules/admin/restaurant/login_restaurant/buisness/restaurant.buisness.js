@@ -8,6 +8,7 @@ const { request } = require("express");
 const { generateAuthToken } = require("../../../../../util/generate.token");
 const { getFcmTokensForRestaurants } = require("../../../../../util/getFcmTokensForRestaurants");
 const { sendFirebaseNotification } = require("../../../../../util/sendFirebaseNotification");
+const { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew } = require("../../../../../util/getNextWednesday")
 
 const createLoginId = async (Body, user) => {
   const { restaurantName, location, gstNumber, username, password } = Body;
@@ -140,55 +141,12 @@ const getPendingBookings = async (user) => {
   }
 }
 
-
-const updateBooking = async (params, body) => {
-
-    const booking = await RestaurantAssignment.findById(params.id);
-
-    if (!booking) {
-      throw new Error('Booking not found');
-    }
-
-    if(body.status === "Reject") {
-      booking.status = "Reject";
-    }
-
-    if(body.status === "Accept") {
-      booking.status = "Accept";
-    }
-
-    // // Automatically decline all other pending bookings for this user at other restaurants
-    // await Booking.deleteMany(
-    //   { userId: booking.userId, status: 'pending', restaurantId: { $ne: booking.restaurantId } },
-    //   { status: 'declined' }
-    // );
-
-    // // Update the restaurant to show it has accepted the booking
-    // const restaurant = await admin_Restaurant.findById(booking.restaurantId);
-    // restaurant.acceptedBooking = true;
-    // restaurant.available = false; // No longer available to accept new bookings
-    // await restaurant.save();
-
-    // // Notify the user about the accepted booking
-    // // await Notification.create({
-    // //   userId: booking.userId,
-    // //   restaurantId: booking.restaurantId,
-    // //   message: 'Your booking has been accepted.',
-    // // });
-
-    // return {
-    //   message: msg.success,
-    //   restaurant: restaurant,
-    // };
-};
-
-
 const getAcceptedBookings = async (user) => {
 
   const acceptedBookings = await RestaurantAssignment.find({ restaurantId: user._id, status: "Accept" });
 
   if (!acceptedBookings || acceptedBookings.length === 0) {
-    return res.status(404).json({ message: "No accepted bookings found" });
+    return { message: "No accepted bookings found" };
   }
 
   return {
@@ -198,10 +156,99 @@ const getAcceptedBookings = async (user) => {
 
 }
 
+const getRejectedBookings = async (user) => {
 
+  const rejectBookings = await RestaurantAssignment.find({ restaurantId: user._id, status: "Reject" });
 
+  if (!rejectBookings || rejectBookings.length === 0) {
+    return { message: "No rejected bookings found." }
+  }
 
+  return {
+    message: msg.success,
+    data: rejectBookings,
+  }
+}
 
+const updateBooking = async (params, body, user) => {
+
+  const booking = await RestaurantAssignment.findById(params.id);
+
+  if (user._id.toString() !== booking.restaurantId.toString()) {
+    return { message: "You are not eligible to update this." };
+  }
+
+  if (!booking) {
+    return { message: "Booking not found." };
+  }
+
+  const groupDoc = await Group.findById(booking.groupId);
+
+  if (body.status === "Reject") {
+    booking.status = "Reject";
+
+    const currentDate = booking.meetingDate ? new Date(booking.meetingDate) : new Date();
+    const daysUntilNextWednesday = (3 - currentDate.getDay() + 7) % 7 || 7;
+    const nextWednesday = new Date(currentDate);
+    nextWednesday.setDate(currentDate.getDate() + daysUntilNextWednesday);
+
+    booking.meetingDate = nextWednesday;
+    const bookingPromise = booking.save();
+
+    if(groupDoc) {
+      groupDoc.meetingDate = nextWednesday;
+      groupDoc.groupAccepted = false;
+      const groupDocPromise = groupDoc.save();
+      await Promise.all([bookingPromise, groupDocPromise]);
+    } else {
+      await bookingPromise;
+    }
+
+  }
+
+  if (body.status === "Accept") {
+    booking.status = "Accept";
+    await booking.save();
+
+    // Reject all other assignments for the same group
+    const rejectPromise = RestaurantAssignment.updateMany(
+      { groupId: booking.groupId, _id: { $ne: booking._id } },
+      { $set: { status: "Reject" } }
+    );
+
+    groupDoc.groupAccepted = true;
+    const groupDocPromise =  groupDoc.save();
+
+    await Promise.all([rejectPromise, groupDocPromise]);
+  }
+
+  // Notify the user about the accepted booking
+  // await Notification.create({
+  //   userId: booking.userId,
+  //   restaurantId: booking.restaurantId,
+  //   message: 'Your booking has been accepted.',
+  // });
+
+  return {
+    message: msg.success,
+    data: "Booking data updated succefully.",
+  };
+};
+
+const getMembersOfSingleGroup = async (params, user) => {
+
+  const groupId = params.id;
+  const groupMembers = await Group.findOne({_id : groupId}).populate("users");
+
+  if (!groupMembers || groupMembers?.users?.length === 0) {
+    return { message: "No memeber found." }
+  }
+
+  return {
+    message: msg.success,
+    data: groupMembers,
+  }
+}
 
 const sendGroupNotifications = async () => {
   try {
@@ -236,7 +283,9 @@ module.exports = {
   getRestaurantName,
   updateRestaurantName,
   getPendingBookings,
-  updateBooking,
   getAcceptedBookings,
+  getRejectedBookings,
+  updateBooking,
+  getMembersOfSingleGroup,
   sendGroupNotifications
 };
