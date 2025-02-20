@@ -19,7 +19,7 @@ const UserSchema = new mongoose.Schema(
       trim: true,
       unique: true,
     },
-    countryCode: { type: Number, required: true, default: 91 }, // 91 
+    countryCode: { type: Number, required: true, default: 91 }, // 91
     otp: { type: String, required: true, trim: true },
     otpDate: { type: Date, required: true },
     isVerified: { type: Boolean, default: false },
@@ -57,10 +57,12 @@ const UserSchema = new mongoose.Schema(
     Country: {
       type: String,
     },
-    hobbies: [{
-      type: String,
-      trim: true,
-    }],
+    hobbies: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
     gender: {
       type: String,
       enum: ["Male", "Female", "Others"],
@@ -79,19 +81,19 @@ const UserSchema = new mongoose.Schema(
       trim: true,
     },
     isDeleted: { type: Boolean, default: false },
-    userFcmToken : { type : String,  }, // required : true
+    userFcmToken: { type: String }, // required : true
 
     // Geo-location fields
     location: {
-      type: { 
-        type: String, 
+      type: {
+        type: String,
         enum: ["Point"],
-        default: "Point"
+        default: "Point",
       },
       coordinates: {
         type: [Number], // [longitude, latitude]
-      }
-    }
+      },
+    },
   },
   { timestamps: true }
 );
