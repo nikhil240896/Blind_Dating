@@ -4,7 +4,8 @@ const http = require("http");
 const cron = require("node-cron");
 const bodyParser = require("body-parser");
 const { env } = require("./src/environment/environment");
-const {groupUsers} = require("./src/app/modules/admin/restaurant/groupusers/business/groupusers.business")
+const { groupUsers, createGroups } = require("./src/app/modules/admin/restaurant/groupusers/business/groupusers.business");
+const { assignRestaurantsToGroups } = require("./src/app/modules/admin/restaurant/restaurantAssignment/business/restaurantAssignment.business")
 const routes = require("./route");
 const mongoose = require("./src/app/db/mongoose");
 const port = process.env.PORT || 3000;
@@ -70,14 +71,17 @@ routes.map((route) => {
   app.use(route.path, route.handler);
 });
 
+//cron.schedule("* * * * *", createGroups);
+
 
 //cron.schedule("0 0 * * 3", groupUsers); // // runs every Wednesday at 12:00 AM
 //cron.schedule("* * * * *", groupUsers);  // runs after every 1 min
 // cron.schedule("0 10 * * 3", groupUsers); // runs every Wednesday at 10:00 AM
 
 setTimeout(() => {
-  //cron.schedule("* * * * *", groupUsers);
-}, 2000);
+  //cron.schedule("* * * * *", createGroups);
+  //cron.schedule("* * * * *", assignRestaurantsToGroups);
+}, 5000);
 
 server.listen(port, '0.0.0.0', () => {
   console.log(`server is running on port ${port}`);

@@ -9,4 +9,20 @@ const findNearbyRestaurants = async (location, radiusKm) => {
     });
 };
 
-module.exports = { findNearbyRestaurants };
+const normalizeHobbies = (hobbies) => {
+
+    if (Array.isArray(hobbies)) {
+        return hobbies.map(hobby => hobby.toLowerCase().trim());
+    }
+
+    if (typeof hobbies === 'string') {
+        return hobbies
+            .toLowerCase() 
+            .split('&')   
+            .map(hobby => hobby.trim()); 
+    }
+
+    return [];
+};
+
+module.exports = { findNearbyRestaurants, normalizeHobbies };

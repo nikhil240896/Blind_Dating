@@ -3,11 +3,7 @@ const mongoose = require("mongoose");
 const UserSchema = new mongoose.Schema(
   {
     firstName: { type: String, trim: true },
-    lastName: {
-      type: String,
-      // required: true,
-      trim: true,
-    },
+    lastName: { type: String, trim: true },
     phone: {
       type: String,
       required: true,
@@ -23,28 +19,24 @@ const UserSchema = new mongoose.Schema(
       trim: true,
       unique: true,
     },
-    countryCode: { type: Number, required: true, default: 91 }, // 91 
+    countryCode: { type: Number, required: true, default: 91 }, // 91
     otp: { type: String, required: true, trim: true },
     otpDate: { type: Date, required: true },
     isVerified: { type: Boolean, default: false },
     password: { type: String, required: true, trim: true },
     age: {
       type: Number,
-      // required:true,
       min: 18,
     },
     currentCity: {
       type: String,
-      // required:true,
     },
     homeTown: {
       type: String,
-      // required:true,
     },
     spokenLanguage: [
       {
         type: String,
-        // required: true,
       },
     ],
     language: {
@@ -65,10 +57,12 @@ const UserSchema = new mongoose.Schema(
     Country: {
       type: String,
     },
-    hobbies: [{
-      type: String,
-      trim: true,
-    }],
+    hobbies: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
     gender: {
       type: String,
       enum: ["Male", "Female", "Others"],
@@ -87,18 +81,19 @@ const UserSchema = new mongoose.Schema(
       trim: true,
     },
     isDeleted: { type: Boolean, default: false },
+    userFcmToken: { type: String }, // required : true
 
     // Geo-location fields
     location: {
-      type: { 
-        type: String, 
+      type: {
+        type: String,
         enum: ["Point"],
-        default: "Point"
+        default: "Point",
       },
       coordinates: {
         type: [Number], // [longitude, latitude]
-      }
-    }
+      },
+    },
   },
   { timestamps: true }
 );

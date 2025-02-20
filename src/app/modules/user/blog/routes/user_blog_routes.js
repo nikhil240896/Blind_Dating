@@ -1,7 +1,3 @@
-let express = require ("express");
-let router = express.Router();
-const {wrapAsync}= require("../../../../helpers/router.helper");
-const upload = require("../../../upload/image");
 
 const{
     userAuthenticate,
@@ -9,19 +5,16 @@ const{
     authuthenticate,
     adminAuthenticate
 }= require("../../../../middleware/jwt.middleware");
+ 
 
-const{
-    submitBlog,
-    getBlog,
-    getBlogByUserName,
-    updateBlog,
-    deleteBlog,
-}= require("../controller/user.blog.controller");
+const express = require('express');
+const router = express.Router();
+const blogController = require('../controller/user.blog.controller');
 
-router.post("/submitBlog",userAuthenticate, upload, wrapAsync(submitBlog));
-router.get("/getBlog", userAuthenticate, wrapAsync(getBlog));
-router.get("/getBlogByUserName/:username", userAuthenticate, wrapAsync(getBlogByUserName));
-// router.put("/updateBlog", userAuthenticate, wrapAsync(updateBlog));
-// router.delete ("/deleteBlog", userAuthenticate, wrapAsync(deleteBlog));
+router.post('/submitBlog', adminAuthenticate, blogController.createPost);
+router.get('/getBlog', adminAuthenticate, blogController.getAllPosts);
+router.get('/getBlog/:id', adminAuthenticate, blogController.getPost);
+router.put('/updatePosts/:id', adminAuthenticate,blogController.updatePost);
+router.delete('/deletePosts/:id', adminAuthenticate, blogController.deletePost);  
 
-module.exports=router;
+module.exports = router;
