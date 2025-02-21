@@ -12,6 +12,7 @@ const {
     loginRestaurant,
     getRestaurantName,
     updateRestaurantName,
+    deleteRestaurant,
     getPendingBookings,
     getAcceptedBookings,
     getRejectedBookings,
@@ -23,6 +24,7 @@ router.post("/createLoginId", adminAuthenticate, wrapAsync(createLoginId));
 router.post('/loginRestaurant', wrapAsync(loginRestaurant)); // restaurantAuthenticate
 router.get("/getRestaurantName", adminAuthenticate, wrapAsync(getRestaurantName));
 router.put("/updateRestaurantName", adminAuthenticate, wrapAsync(updateRestaurantName));
+router.get("/deleteRestaurant/:id", adminAuthenticate, wrapAsync(deleteRestaurant));
 router.get("/getPendingBookings", restaurantAuthenticate, wrapAsync(getPendingBookings));
 router.get("/getAcceptedBookings", restaurantAuthenticate, wrapAsync(getAcceptedBookings));
 router.get("/getRejectedBookings", restaurantAuthenticate, wrapAsync(getRejectedBookings));
