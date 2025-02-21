@@ -80,7 +80,7 @@ routes.map((route) => {
 
 setTimeout(() => {
   //cron.schedule("* * * * *", createGroups);
-  //cron.schedule("* * * * *", assignRestaurantsToGroups);
+  cron.schedule("* * * * *", assignRestaurantsToGroups);
 }, 5000);
 
 server.listen(port, '0.0.0.0', () => {

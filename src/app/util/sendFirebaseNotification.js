@@ -32,7 +32,7 @@ const sendFirebaseNotification = async (fcmTokens, title, body) => {
       notification: { title, body },
     };
 
-    const response = await admin.messaging().sendMulticast(message);
+    const response = await admin.messaging().sendMulticast(message); // sendAll(messages)
     console.log("Notifications sent successfully:", response);
   } catch (error) {
     console.error("Error sending notifications:", error.message);
