@@ -10,5 +10,7 @@ const RestaurantAssignmentSchema = new mongoose.Schema({
   createdAt : { type : Date, default : Date.now },
 
 });
+
 const RestaurantAssignment = mongoose.model("RestaurantAssignment", RestaurantAssignmentSchema);
+
 module.exports = { RestaurantAssignment };

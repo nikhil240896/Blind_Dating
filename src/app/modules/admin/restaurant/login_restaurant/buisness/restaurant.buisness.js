@@ -11,7 +11,7 @@ const { sendFirebaseNotification } = require("../../../../../util/sendFirebaseNo
 const { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew } = require("../../../../../util/getNextWednesday")
 
 const createLoginId = async (Body, user) => {
-  const { restaurantName, location, gstNumber, username, password } = Body;
+  const { restaurantName, location, gstNumber, username, password, state, city, area, locality, street } = Body;
 
   if (!restaurantName || !location || !gstNumber || !username || !password) {
     throw new Error(
@@ -43,7 +43,12 @@ const createLoginId = async (Body, user) => {
     location: {
       type: "Point",
       coordinates: location.coordinates
-    }
+    },
+    state,
+    city,
+    area,
+    locality,
+    street
   });
 
   await newRestaurant.save({ validateBeforeSave : false });
@@ -80,7 +85,7 @@ const loginRestaurant = async (body) => {
 }
 
 const getRestaurantName = async (user) => {
-  const restaurants = await admin_Restaurant.find({});
+  const restaurants = await admin_Restaurant.find({ isDelete : false });
   if (!restaurants || restaurants.length === 0) {
     throw new Error("No restaurants found.");
   }
@@ -89,7 +94,7 @@ const getRestaurantName = async (user) => {
 };
 
 const updateRestaurantName = async (body) => {
-  const { restaurantName, location, GSTnumber, newPassword } = body;
+  const { restaurantName, location, GSTnumber, newPassword, state , city, area, locality, street} = body;
 
   console.log("Updating restaurant with GST number:", GSTnumber);
   const restaurant = await admin_Restaurant.findOne({ GSTnumber: GSTnumber });
@@ -98,17 +103,17 @@ const updateRestaurantName = async (body) => {
     throw new Error("Restaurant not found for this user.");
   }
 
-  if (restaurantName) {
-    restaurant.Name = restaurantName;
-  }
+  if (restaurantName) restaurant.Name = restaurantName;
+  if (location) restaurant.location = location;
+  if (GSTnumber) restaurant.GSTnumber = GSTnumber;
+  if (state) restaurant.state = state;
+  if (city) restaurant.city = city;
+  if (area) restaurant.area = area;
+  if (locality) restaurant.locality = locality;
+  if (street) restaurant.street = street;
+    
 
-  if (location) {
-    restaurant.location = location;
-  }
-
-  if (GSTnumber) {
-    restaurant.GSTnumber = GSTnumber;
-  }
+  
   if (newPassword) {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(newPassword, salt);
@@ -122,6 +127,23 @@ const updateRestaurantName = async (body) => {
     restaurant: restaurant,
   };
 };
+
+
+const deleteRestaurant = async (user, params) => {
+  const findRestaurant = await admin_Restaurant.findById(params.id);
+
+  if(!findRestaurant) {
+    return { message: "No rstaurant found." }
+  }
+
+  findRestaurant.isDelete = true;
+  await findRestaurant.save({ validateBeforeSave : false });
+
+  return {
+    message : msg.success
+  }
+
+}
 
 
 
@@ -282,6 +304,7 @@ module.exports = {
   loginRestaurant,
   getRestaurantName,
   updateRestaurantName,
+  deleteRestaurant,
   getPendingBookings,
   getAcceptedBookings,
   getRejectedBookings,

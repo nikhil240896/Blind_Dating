@@ -11,7 +11,9 @@
         "callbackURL": "http://localhost:4000/api/user/auth/google/callback",
         "TWILIO_ACCOUNT_SID": "ACedaac0dc70f63d8b65088215bd8d1a10",
         "TWILIO_AUTH_TOKEN": "1b4b6c2f54fb2b3c04e47d07cab17902",
-        "TWILIO_PHONE_NUMBER": "+12183193137"
+        "TWILIO_PHONE_NUMBER": "+12183193137",
+        "AccessKeyId": "AKIAVYV52A6AIRGYOE7U",
+        "SecretAccessKey": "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"
     },
     "prod": {
         "PORT": 5000,

@@ -10,6 +10,8 @@ const tableBooking_Route = require("./src/app/modules/admin/restaurant/tablebook
 const groupUser_Route = require("./src/app/modules/admin/restaurant/groupusers/routes/groupusers.route");
 const user_booking_route = require("./src/app/modules/user/restaurant_booking/routes/booking.route");
 const user_rating_route = require("./src/app/modules/user/ratings/routes/user.rating.routes");
+const ungrouped_user_route_for_admin = require("./src/app/modules/admin/restaurant/ungroupedusers/routes/ungroupedusers.routes");
+const get_groups_with_restaurant_for_admin = require("./src/app/modules/admin/restaurant/getAllBookings/routes/getallbookings.route");
 
 module.exports=[
     {
@@ -57,7 +59,15 @@ module.exports=[
         handler: user_booking_route,
     }, 
     {
-        path: '/api/user/rating',
+        path: '/api/user/rating',   
         handler: user_rating_route,
-    }
+    },
+    {
+        path:'/api/admin/ungroupedUsers',
+        handler: ungrouped_user_route_for_admin,
+    },
+    {
+        path:'/api/admin/getGroupsData',
+        handler: get_groups_with_restaurant_for_admin, // get Accept, Reject and Pending Restaurant Bookings For Admin
+    },
 ];

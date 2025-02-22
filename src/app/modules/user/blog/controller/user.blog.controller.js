@@ -1,20 +1,20 @@
-
+const { msg } = require("../../../../../config/message")
 const BlogPost = require('../models/user.blog.model');
 
 const blogController = {
 
-createPost: async (req, res) => {
+  createPost: async (req, res) => {
     try {
       console.log('Request body:', req.body);  // Log the request body
       const { title, content, image } = req.body;
-      
+
       console.log('Image data:', image);  // Log the image data
       console.log('Image type:', typeof image);  // Log the type of image data
-      
+
       // Handle image if it's an array
       const imageUrl = Array.isArray(image) ? image[0] : image;
       console.log('Processed imageUrl:', imageUrl);  // Log the processed URL
-  
+
       const blogPost = new BlogPost({
         title,
         content,
@@ -22,7 +22,7 @@ createPost: async (req, res) => {
         image: imageUrl,
         publishedAt: new Date()
       });
-  
+
       await blogPost.save();
       res.status(201).json(blogPost);
     } catch (error) {
@@ -42,15 +42,15 @@ createPost: async (req, res) => {
     try {
       const page = parseInt(req.query.page) || 1;
       const limit = parseInt(req.query.limit) || 10;
-      
+
       const posts = await BlogPost.find()
         .populate('author', 'firstName lastName userName profile')
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit);
-      
+
       const total = await BlogPost.countDocuments();
-      
+
       res.json({
         posts,
         page,
@@ -67,11 +67,11 @@ createPost: async (req, res) => {
     try {
       const post = await BlogPost.findById(req.params.id)
         .populate('author', 'firstName lastName userName profile');
-      
+
       if (!post) {
         return res.status(404).json({ error: 'Post not found' });
       }
-      
+
       res.json(post);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -82,11 +82,11 @@ createPost: async (req, res) => {
   updatePost: async (req, res) => {
     try {
       const { title, content, image } = req.body;
-      console.log('Request body:', req.body); 
+      console.log('Request body:', req.body);
 
 
       const post = await BlogPost.findById(req.params.id);
-      
+
       if (!post) {
         return res.status(404).json({ error: 'Post not found' });
       }
@@ -98,7 +98,7 @@ createPost: async (req, res) => {
       await post.save();
       res.json(post);
     } catch (error) {
-        console.error('Error:', error);  
+      console.error('Error:', error);
       res.status(400).json({ error: error.message });
     }
   },
@@ -107,16 +107,33 @@ createPost: async (req, res) => {
   deletePost: async (req, res) => {
     try {
       const post = await BlogPost.findByIdAndDelete(req.params.id);
-      
+
       if (!post) {
         return res.status(404).json({ error: 'Post not found' });
       }
-      
+
       res.json({ message: 'Post deleted successfully' });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
+  },
+
+  uploadImage: async (req, res) => {
+    try {
+      let files = req.files
+      let image = [];
+      for (let i = 0; i < files.images.length; i++) {
+        image.push(files.images[i].location);
+      }
+      res.status(200).json({
+        msg: msg.success,
+        data: image,
+      }) ;
+    } catch (error) {
+      res.status(500).json({ message : error.message })
+    }
   }
-};
+}
+
 
 module.exports = blogController;
