@@ -272,6 +272,125 @@ const getMembersOfSingleGroup = async (params, user) => {
   }
 }
 
+const getUniqueCities = async () => {
+  try {
+    // const cities = await admin_Restaurant.aggregate([
+    //   {
+    //     $group: {
+    //       _id: { $toLower: "$city" }, // Group by city, making it case-insensitive
+    //     }
+    //   },
+    //   {
+    //     $project: {
+    //       _id: 0,
+    //       city: { $toUpper: "$_id" } // Return the city in a standardized format (uppercase here)
+    //     }
+    //   }
+    // ]);
+
+    const cities = await admin_Restaurant.aggregate([
+      {
+        $group: {
+          _id: { $toLower: "$city" }, // Group by city in lowercase (case-insensitive)
+        }
+      },
+      {
+        $project: {
+          _id: 0,
+          city: {
+            $concat: [
+              { $toUpper: { $substrCP: ["$_id", 0, 1] } }, // Capitalize the first character
+              { $toLower: { $substrCP: ["$_id", 1, { $strLenCP: "$_id" }] } } // Convert the rest to lowercase
+            ]
+          }
+        }
+      },
+      {
+        $sort: { city: 1 } // Sort cities in ascending order
+      }
+    ]);
+
+    return {
+      message : msg.success,
+      data : cities
+    }; // Return the list of unique cities
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
+};
+
+
+const getUniqueAreas = async () => {
+
+  try {
+    const areas = await admin_Restaurant.aggregate([
+      {
+        $group: {
+          _id: { $toLower: "$area" }, // Group by area in lowercase (case-insensitive)
+        }
+      },
+      {
+        $project: {
+          _id: 0,
+          area: {
+            $concat: [
+              { $toUpper: { $substrCP: ["$_id", 0, 1] } }, // Capitalize the first character
+              { $toLower: { $substrCP: ["$_id", 1, { $strLenCP: "$_id" }] } } // Convert the rest to lowercase
+            ]
+          }
+        }
+      },
+      {
+        $sort: { area: 1 } // Sort areas in ascending order
+      }
+    ]);
+
+    return areas; // Return the list of formatted and sorted unique areas
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
+
+}
+
+
+const filterRestaurant = async (user, body) => {
+
+  const { city, area } = body;
+  const obj = {};
+
+  if(city) obj.city = { $regex: city, $options: 'i' };
+  if(area) obj.area = { $regex: area, $options: 'i' };
+
+  const restaurants = await admin_Restaurant.find({ ...obj, isDelete : false });
+
+  if (!restaurants || restaurants.length === 0) {
+    throw new Error("No restaurants found.");
+  }
+
+  return {
+    mesage : msg.success,
+    data : restaurants
+  };
+};
+
+const getGroupsByRestaurantId = async (user, params, body) => {
+  const restaurantId = params.id; // restaurantId
+  const status = body.status;
+
+  const data = await RestaurantAssignment.find({ restaurantId : restaurantId, status : status}).sort({ meetingDate : -1 });
+
+  if(!data || data.length === 0) {
+    return { message : "No data found."}
+  }
+
+  return {
+    message : msg.success,
+    data : data
+  }
+}
+
 const sendGroupNotifications = async () => {
   try {
     // Fetch all groups that need notifications
@@ -310,5 +429,9 @@ module.exports = {
   getRejectedBookings,
   updateBooking,
   getMembersOfSingleGroup,
+  getUniqueCities,
+  getUniqueAreas,
+  filterRestaurant,
+  getGroupsByRestaurantId,
   sendGroupNotifications
 };

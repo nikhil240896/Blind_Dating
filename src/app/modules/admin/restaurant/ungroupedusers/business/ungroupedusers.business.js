@@ -24,11 +24,24 @@ const assignGroupToSingleUngroupedUser = async (user, query) => {
     const getGroup = await Group.findById(groupId);
 
     if (getGroup.users.length === 8) {
-        return { message: "You can't add any member to this group as this group is full." };
+        return { message: "You can't add any member to this group as the group is full." };
     }
 
     if (getGroup.users.length < 8) {
-        getGroup.users.push(userId)
+        getGroup.users.push(userId);
+        getGroup.size += 1;
+
+        const findBookedUser = await Booking.findOne({userId : userId });
+
+        findBookedUser.grouped = true;
+        findBookedUser.status = "accepted";
+        findBookedUser.bookingDate = getGroup.meetingDate;
+
+        const findBookedUserPromise = findBookedUser.save();
+        const getGroupPromise =  getGroup.save();
+
+        await Promise.all([findBookedUserPromise, getGroupPromise]);
+
     }
 
     return {

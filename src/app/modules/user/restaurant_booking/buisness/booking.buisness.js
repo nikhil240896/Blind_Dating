@@ -2,11 +2,24 @@ const { msg } = require("../../../../../config/message");
 const { Booking } = require("../model/booking.model");
 const { Group } = require("../../../admin/restaurant/groupusers/model/groupusers.model");
 const { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew } = require("../../../../util/getNextWednesday");
+const moment = require('moment-timezone');
 
 
 const createBooking = async (user) => {
   try {
     const userId = user._id;
+
+    // Get the current date and time in Indian Standard Time (IST)
+    const currentTime = moment().tz('Asia/Kolkata');
+
+    // Check if the current time is between 8:00 PM on Tuesday and 12:00 AM on Thursday
+    const isTuesdayAfter8PM = currentTime.day() === 2 && currentTime.hour() >= 20; // Tuesday after 8:00 PM
+    const isBeforeThursdayMidnight = currentTime.day() === 3 && currentTime.hour() === 0 && currentTime.minute() === 0; // Before 12:00 AM Thursday
+
+    // If it's not within the allowed time, reject the booking
+    if (!(isTuesdayAfter8PM || isBeforeThursdayMidnight)) {
+      return { success: false, message: "Booking is only allowed after 8:00 PM on Tuesday and before 12:00 AM on Thursday." };
+    }
   
     await Booking.create({
       userId,
