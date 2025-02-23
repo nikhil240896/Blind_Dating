@@ -19,8 +19,6 @@ const getNextWednesday = () => {
     return now;
 };
 
-
-
 const getNextWednesdayIST = () => {
     let now = new Date(); 
     now.setHours(now.getHours() + 5, now.getMinutes() + 30); // Convert to IST
