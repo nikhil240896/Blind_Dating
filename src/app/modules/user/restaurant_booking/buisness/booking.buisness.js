@@ -9,9 +9,6 @@ const createBooking = async (user) => {
   try {
     const userId = user._id;
 
-    // Get the current date and time in Indian Standard Time (IST)
-    const currentTime = moment().tz('Asia/Kolkata');
-
     // Check if the current time is between 8:00 PM on Tuesday and 12:00 AM on Thursday
     const isTuesdayAfter8PM = currentTime.day() === 2 && currentTime.hour() >= 20; // Tuesday after 8:00 PM
     const isBeforeThursdayMidnight = currentTime.day() === 3 && currentTime.hour() === 0 && currentTime.minute() === 0; // Before 12:00 AM Thursday
