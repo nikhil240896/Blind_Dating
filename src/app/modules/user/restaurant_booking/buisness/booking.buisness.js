@@ -1,6 +1,7 @@
 const { msg } = require("../../../../../config/message");
 const { Booking } = require("../model/booking.model");
 const { Group } = require("../../../admin/restaurant/groupusers/model/groupusers.model");
+const { Rating } = require("../../ratings/models/user.rating.model");
 const { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew } = require("../../../../util/getNextWednesday");
 const moment = require('moment-timezone');
 
@@ -33,22 +34,71 @@ const createBooking = async (user) => {
   }
 }
 
+// const getAllBookingsWithGroupMemebers = async (user) => {
+//   try {
+//     const userId = user._id;
+
+//     const groups = await Group.find({ users: { $in: [userId] } }).populate('users', 'userName firstName lastName occupation gender hobbies').sort({ createdAt : -1});
+
+//     if (!groups || groups.length === 0) throw new Error('No booking group found');
+
+//     return {
+//       success: msg.success,
+//       groups: groups,
+//     };
+//   } catch (error) {
+//     return { success: false, message: "Something went wrong" };
+//   }
+// }
+
 const getAllBookingsWithGroupMemebers = async (user) => {
   try {
     const userId = user._id;
 
-    const groups = await Group.find({ users: { $in: [userId] } }).populate('users', 'userName firstName lastName occupation gender hobbies').sort({ createdAt : -1});
+    const groups = await Group.find({ users: { $in: [userId] } })
+      .populate('users', 'userName firstName lastName occupation gender hobbies') 
+      .lean() // Use lean to get plain JavaScript objects
+      .sort({ createdAt: -1 });
 
     if (!groups || groups.length === 0) throw new Error('No booking group found');
 
+    // Calculate average ratings for each user in the group
+    for (let group of groups) {
+      for (let userInGroup of group.users) {
+        // Get the average punctuality and politeness ratings for the user
+        const ratings = await Rating.aggregate([
+          { $match: { ratedUser: userInGroup._id } }, // Match ratings where the ratedUser is the userInGroup
+          {
+            $group: {
+              _id: "$ratedUser", // Group by ratedUser to calculate averages for each user
+              avgPunctuality: { $avg: "$punctuality" }, 
+              avgPoliteness: { $avg: "$politeness" }, 
+            },
+          },
+        ]);
+
+        // Attach the calculated averages to the userInGroup object
+        if (ratings.length > 0) {
+          userInGroup.avgPunctuality = ratings[0].avgPunctuality;
+          userInGroup.avgPoliteness = ratings[0].avgPoliteness;
+        } else {
+          // If no ratings are found for the user, set averages to null or 0 default value
+          userInGroup.avgPunctuality = 0;
+          userInGroup.avgPoliteness = 0;
+        }
+      }
+    }
+
     return {
-      success: msg.success,
+      success: true,
       groups: groups,
     };
   } catch (error) {
-    return { success: false, message: "Something went wrong" };
+    return { success: false, message: "Something went wrong", error: error.message };
   }
-}
+};
+
+
 
 module.exports = {
   createBooking,

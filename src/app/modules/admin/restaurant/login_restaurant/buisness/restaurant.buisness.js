@@ -31,15 +31,15 @@ const createLoginId = async (Body, user) => {
     throw new Error("A restaurant with this GSTnumber already exists.");
   }
 
-  const salt = await bcrypt.genSalt(10);
-  const hashedPassword = await bcrypt.hash(password, salt);
+  // const salt = await bcrypt.genSalt(10);
+  // const hashedPassword = await bcrypt.hash(password, salt);
 
   const newRestaurant = new admin_Restaurant({
     userId: user._id,
     Name: restaurantName,
     GSTnumber: gstNumber,
     id: username,
-    password: hashedPassword,
+    password: password,
     location: {
       type: "Point",
       coordinates: location.coordinates
@@ -94,7 +94,7 @@ const getRestaurantName = async (user) => {
 };
 
 const updateRestaurantName = async (user, body, params) => {
-  console.log("=========================")
+
   const { restaurantName, location, newPassword, state , city, area, locality, street} = body;
 
   const restaurant = await admin_Restaurant.findById(params.id);
@@ -114,9 +114,9 @@ const updateRestaurantName = async (user, body, params) => {
 
   
   if (newPassword) {
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(newPassword, salt);
-    restaurant.password = hashedPassword;
+    // const salt = await bcrypt.genSalt(10);
+    // const hashedPassword = await bcrypt.hash(newPassword, salt);
+    restaurant.password = newPassword;
   }
 
   await restaurant.save({ validateBeforeSave : false });

@@ -46,7 +46,7 @@ async function assignRestaurantsToGroups() {
                 "_id" // Fetch only _id to reduce data load
             );
 
-            if (!nearbyRestaurants) console.log("============ No restaurants found")
+            if (!nearbyRestaurants) console.log("No restaurants found")
 
 
             const assignments = nearbyRestaurants.map((restaurant) => ({
@@ -75,8 +75,6 @@ async function assignRestaurantsToGroups() {
             // Send Firebase notification
             await sendFirebaseNotification(fcmTokens, "New Group Assignment", `A new group of size ${group.size} has been assigned to your restaurant.`);
 
-
-            // Send notification logic here if required
         }
 
     } catch (error) {
