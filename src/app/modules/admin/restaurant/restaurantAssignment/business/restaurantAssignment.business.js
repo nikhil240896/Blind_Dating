@@ -2,6 +2,9 @@ const { RestaurantAssignment } = require("../model/restaurantAssignment.model");
 const { User } = require("../../../../user/Registration/models/user.model");
 const { admin_Restaurant } = require("../../login_restaurant/model/restaurant.model");
 const { Group } = require("../../groupusers/model/groupusers.model");
+const { Notification } = require("../../notification/model/notification.model");
+const { getFcmTokensForRestaurants } = require("../../../../../util/getFcmTokensForRestaurants");
+const { sendFirebaseNotification } = require("../../../../../util/sendFirebaseNotification");
 
 const { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew } = require("../../../../../util/getNextWednesday");
 
@@ -43,23 +46,35 @@ async function assignRestaurantsToGroups() {
                 "_id" // Fetch only _id to reduce data load
             );
 
-            if(!nearbyRestaurants) console.log("============ No restaurants found")
+            if (!nearbyRestaurants) console.log("No restaurants found")
 
-            if (nearbyRestaurants.length) {
-                const assignments = nearbyRestaurants.map((restaurant) => ({
-                    groupId: group._id,
-                    restaurantId: restaurant._id,
-                    groupSize: group.size,
-                    meetingDate: group.meetingDate,
-                    //status: "pending",
-                }));
 
-                await RestaurantAssignment.insertMany(assignments); // Bulk insert
+            const assignments = nearbyRestaurants.map((restaurant) => ({
+                groupId: group._id,
+                restaurantId: restaurant._id,
+                groupSize: group.size,
+                meetingDate: group.meetingDate,
+                //status: "pending",
+            }));
 
-                console.log("=================>>>>>>>>>>>>>>>>>>>>")
-            }
+            await RestaurantAssignment.insertMany(assignments); // Bulk insert
 
-            // Send notification logic here if required
+            // Create notifications for each restaurant
+            const notifications = nearbyRestaurants.map((restaurant) => ({
+                title: "New Group Assignment",
+                body: `A new group of size ${group.size} has been assigned to your restaurant.`,
+                restaurantId: restaurant._id,
+            }));
+
+            await Notification.insertMany(notifications); // Save notifications
+
+            // Extract restaurant IDs and fetch FCM tokens
+            const restaurantIds = nearbyRestaurants.map((r) => r._id);
+            const fcmTokens = await getFcmTokensForRestaurants(restaurantIds);
+
+            // Send Firebase notification
+            await sendFirebaseNotification(fcmTokens, "New Group Assignment", `A new group of size ${group.size} has been assigned to your restaurant.`);
+
         }
 
     } catch (error) {

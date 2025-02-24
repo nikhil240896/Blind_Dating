@@ -7,13 +7,13 @@ const networking_Route = require('./src/app/modules/user/Information/Networking/
 const blog_Route = require("./src/app/modules/user/blog/routes/user_blog_routes");
 const admin_route = require("./src/app/modules/admin/restaurant/login_restaurant/route/restaurant.route");
 const tableBooking_Route = require("./src/app/modules/admin/restaurant/tablebooking/routes/tablebooking.route");
-const groupUser_Route = require("./src/app/modules/admin/restaurant/groupusers/routes/groupusers.route");
 const user_booking_route = require("./src/app/modules/user/restaurant_booking/routes/booking.route");
 const user_rating_route = require("./src/app/modules/user/ratings/routes/user.rating.routes");
 const ungrouped_user_route_for_admin = require("./src/app/modules/admin/restaurant/ungroupedusers/routes/ungroupedusers.routes");
 const get_groups_with_restaurant_for_admin = require("./src/app/modules/admin/restaurant/getAllBookings/routes/getallbookings.route");
+const restaurant_notification_route = require("./src/app/modules/admin/restaurant/notification/routes/notification.routes");
 
-module.exports=[
+module.exports = [
     {
         path:'/api/users',
         handler: login_Route,
@@ -50,10 +50,6 @@ module.exports=[
         path:'/api/admin/tableBooking',
         handler: tableBooking_Route,
     },
-    // {
-    //     path:'/api/groupUser',
-    //     handler: groupUser_Route,
-    // }, 
     {
         path: '/api/user/booking',
         handler: user_booking_route,
@@ -69,5 +65,9 @@ module.exports=[
     {
         path:'/api/admin/getGroupsData',
         handler: get_groups_with_restaurant_for_admin, // get Accept, Reject and Pending Restaurant Bookings For Admin
+    },
+    {
+        path:'/api/restaurantNotification',
+        handler: restaurant_notification_route, // get Accept, Reject and Pending Restaurant Bookings For Admin
     },
 ];

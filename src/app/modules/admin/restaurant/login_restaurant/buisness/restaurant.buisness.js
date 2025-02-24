@@ -31,15 +31,15 @@ const createLoginId = async (Body, user) => {
     throw new Error("A restaurant with this GSTnumber already exists.");
   }
 
-  const salt = await bcrypt.genSalt(10);
-  const hashedPassword = await bcrypt.hash(password, salt);
+  // const salt = await bcrypt.genSalt(10);
+  // const hashedPassword = await bcrypt.hash(password, salt);
 
   const newRestaurant = new admin_Restaurant({
     userId: user._id,
     Name: restaurantName,
     GSTnumber: gstNumber,
     id: username,
-    password: hashedPassword,
+    password: password,
     location: {
       type: "Point",
       coordinates: location.coordinates
@@ -93,11 +93,11 @@ const getRestaurantName = async (user) => {
   return restaurants;
 };
 
-const updateRestaurantName = async (body) => {
-  const { restaurantName, location, GSTnumber, newPassword, state , city, area, locality, street} = body;
+const updateRestaurantName = async (user, body, params) => {
 
-  console.log("Updating restaurant with GST number:", GSTnumber);
-  const restaurant = await admin_Restaurant.findOne({ GSTnumber: GSTnumber });
+  const { restaurantName, location, newPassword, state , city, area, locality, street} = body;
+
+  const restaurant = await admin_Restaurant.findById(params.id);
 
   if (!restaurant) {
     throw new Error("Restaurant not found for this user.");
@@ -105,7 +105,6 @@ const updateRestaurantName = async (body) => {
 
   if (restaurantName) restaurant.Name = restaurantName;
   if (location) restaurant.location = location;
-  if (GSTnumber) restaurant.GSTnumber = GSTnumber;
   if (state) restaurant.state = state;
   if (city) restaurant.city = city;
   if (area) restaurant.area = area;
@@ -115,12 +114,12 @@ const updateRestaurantName = async (body) => {
 
   
   if (newPassword) {
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(newPassword, salt);
-    restaurant.password = hashedPassword;
+    // const salt = await bcrypt.genSalt(10);
+    // const hashedPassword = await bcrypt.hash(newPassword, salt);
+    restaurant.password = newPassword;
   }
 
-  await restaurant.save();
+  await restaurant.save({ validateBeforeSave : false });
 
   return {
     message: "Restaurant details updated successfully",
