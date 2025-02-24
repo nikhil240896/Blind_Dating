@@ -365,7 +365,7 @@ const filterRestaurant = async (user, body) => {
   const restaurants = await admin_Restaurant.find({ ...obj, isDelete : false });
 
   if (!restaurants || restaurants.length === 0) {
-    throw new Error("No restaurants found.");
+    return {message : "No restaurants found." };
   }
 
   return {
