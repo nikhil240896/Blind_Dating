@@ -15,7 +15,7 @@ exports.upload = (folder) =>
   multer({
     storage: multerS3({
       s3: s3Client, // Use the AWS SDK v3 S3 client
-      bucket: "localkhabarnews", // Your S3 bucket name
+      bucket: "localkhabar-kartikengitech", // Your S3 bucket name    // localkhabarnews
       acl: "public-read", // Set the access control list (permissions) as needed
       metadata: function (req, file, cb) {
         // Store custom metadata (optional)

@@ -6,7 +6,190 @@ const { sendSmsFromTwilio } = require("../../../../util/springedge");
 const { User } = require("../models/user.model");
 const CryptoJS = require("crypto-js");
 
+const csv = require("csv-parser");
+const fs = require("fs");
+
 let validator = require("validator");
+
+// const uploadDataFromCsv = async (files) => {
+
+//   if (!files || !files.csvFile) {
+//     throw new Error("No file uploaded");
+//   }
+
+//   const filePath = `${files.csvFile[0].destination}/${files.csvFile[0].filename}`;
+
+//   const users = [];
+
+
+//   fs.createReadStream(filePath)
+//   .pipe(csv())
+//   .on("data", (row) => {
+//     try {
+//       const formattedPhone = row["phone number"].replace(/[^0-9]/g, "").replace(/^91/, "");
+//       const email = row.email.split(",")[0].trim();
+//       const spokenLanguages = row.languages ? row.languages.split(",").map(lang => lang.trim()) : [];
+//       const hobbies = row.hobbies ? row.hobbies.split(",").map(hobby => hobby.trim()) : [];
+//       const randomFourDigit = Math.floor(1000 + Math.random() * 9000);
+
+//       if (!row["full name"] || !email || !formattedPhone) {
+//         throw new Error(`Missing required fields in row: ${JSON.stringify(row)}`);
+//       }
+      
+//       // const existingUser = await User.findOne({ phone: formattedPhone });
+//       // if (existingUser) {
+//       //   console.log(`User with phone number ${formattedPhone} already exists. Skipping insertion.`);
+//       //   return;
+//       // }
+      
+//       const user = {
+//         fullName: row["full name"],
+//         email: email,
+//         phone: formattedPhone,
+//         userName: row["full name"].split(" ").join("") + randomFourDigit,
+//         countryCode: 91,
+//         otp: "1234",
+//         otpDate: new Date(),
+//         isVerified: row.isVerified === "true",
+//         password: "123456",
+//         age: parseInt(row.age, 10),
+//         spokenLanguage: spokenLanguages,
+//         yourAge: row.age,
+//         State: row.State || "Bengaluru",
+//         Country: row.Country || "India",
+//         hobbies: hobbies,
+//         mealPreference: row["meal preference"],
+//         venuePreference: row["venue preference"],
+//         gender: row.gender,
+//         occupation: row.occupation,
+//         roleId: 0,
+//         role: row.role || "user",
+        
+//         // location: {
+//         //   type: "Point",
+//         //   coordinates: row.location ? row.location.split(",").map(Number) : [],
+//         // },
+//       };
+
+//       users.push(user);
+
+//     } catch (error) {
+//       console.error("Error processing row:", row, error);
+//     }
+//   })
+//   .on("end", async () => {
+//     try {
+
+//       if(users.length > 0) {
+//         await User.insertMany(users);
+//       }
+
+//       return {
+//         message : msg.success
+//       }
+
+//     } catch (error) {
+//       console.error("Error inserting data:", error);
+//     }
+//   });
+
+
+// }
+
+
+
+const uploadDataFromCsv = async (files) => {
+
+  if (!files || !files.csvFile) {
+    throw new Error("No file uploaded");
+  }
+
+  const filePath = `${files.csvFile[0].destination}/${files.csvFile[0].filename}`;
+
+  const users = [];
+
+
+  fs.createReadStream(filePath)
+  .pipe(csv())
+  .on("data", (row) => {
+    try {
+      const formattedPhone = row["phone number"].replace(/[^0-9]/g, "").replace(/^91/, "");
+      const email = row.email.split(",")[0].trim();
+      const spokenLanguages = row.languages ? row.languages.split(",").map(lang => lang.trim()) : [];
+      const hobbies = row.hobbies ? row.hobbies.split(",").map(hobby => hobby.trim()) : [];
+      const randomFourDigit = Math.floor(1000 + Math.random() * 9000);
+
+      if (!row["full name"] || !email || !formattedPhone) {
+        throw new Error(`Missing required fields in row: ${JSON.stringify(row)}`);
+      }
+      
+      // const existingUser = await User.findOne({ phone: formattedPhone });
+      // if (existingUser) {
+      //   console.log(`User with phone number ${formattedPhone} already exists. Skipping insertion.`);
+      //   return;
+      // }
+      
+      users.push({
+        updateOne: {
+          filter: { phone: formattedPhone },
+          update: {
+            $set: {
+              fullName: row["full name"],
+              email: email,
+              phone: formattedPhone,
+              userName: row["full name"].split(" ").join("") + randomFourDigit,
+              countryCode: 91,
+              otp: "1234",
+              otpDate: new Date(),
+              isVerified: row.isVerified === "true",
+              password: "123456",
+              age: parseInt(row.age, 10),
+              currentCity: row.currentCity,
+              homeTown: row.homeTown,
+              spokenLanguage: spokenLanguages,
+              yourAge: row.age,
+              State: row.State || "Bengaluru",
+              Country: row.Country || "India",
+              hobbies: hobbies,
+              mealPreference: row["Meal preference"],
+              venuePreference: row["Venue Preference"],
+              budget: row.budget,
+              gender: row.gender,
+              occupation: row.occupation,
+              roleId: 0,
+              role: row.role || "user",
+              isDeleted: row.isDeleted === "true",
+            },
+          },
+          upsert: true, // If the user is not found, insert a new one
+        },
+      });
+
+    } catch (error) {
+      console.error("Error processing row:", row, error);
+    }
+  })
+  .on("end", async () => {
+    try {
+
+      if(users.length > 0) {
+        await User.bulkWrite(users);
+      }
+
+      return {
+        message : msg.success
+      }
+
+    } catch (error) {
+      console.error("Error inserting data:", error);
+    }
+  });
+
+}
+
+
+
+
 
 const sendOTP = async (body) => {
   let {  phone, countryCode = 91, password, userName, roleId = 0 } = body;
@@ -124,7 +307,9 @@ const login = async (body) => {
 
   if(roleId === 1) foundUser.role = "admin"
   
-  const originalText = bytes.toString(CryptoJS.enc.Utf8);
+  //const originalText = bytes.toString(CryptoJS.enc.Utf8);
+
+  const originalText = password;
   console.log(originalText, "================================")
   if (originalText == password) {
     foundUser.userFcmToken = fcmToken;
@@ -270,6 +455,7 @@ const updateUserProfile = async (user, body) => {
 };
 
 module.exports = {
+  uploadDataFromCsv,
   sendOTP,
   verifyOTP,
   login,

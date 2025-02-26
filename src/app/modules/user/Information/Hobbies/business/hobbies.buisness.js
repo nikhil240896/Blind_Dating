@@ -43,7 +43,7 @@ const submitHobbies = async (body, user) => {
     hobbies: Array.isArray(body.hobbies) ? body.hobbies : [body.hobbies].filter(Boolean),
     Movies: Array.isArray(body.Movies) ? body.Movies : [body.Movies].filter(Boolean),
     Music: Array.isArray(body.Music) ? body.Music : [body.Music].filter(Boolean),
-    Cuisine: body.Cuisine,
+    Cuisine:Array.isArray(body.Cuisine) ? body.Cuisine : [body.Cuisine].filter(Boolean),
     userId: user._id,
   };
 

@@ -1,4 +1,5 @@
 const {
+  uploadDataFromCsv,
     sendOTP,
     verifyOTP,
     login,
@@ -8,6 +9,8 @@ const {
     userProfile,
     updateUserProfile,
   } = require("../business/user.buisness");
+
+  exports.uploadDataFromCsv = async (req) => await uploadDataFromCsv(req.files);
   
   exports.sendOTP = async (req) => await sendOTP(req.body);
   exports.verifyOTP = async (req) => await verifyOTP(req.body);

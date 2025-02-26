@@ -7,7 +7,10 @@ const {
   authuthenticate,
 } = require("../../../../middleware/jwt.middleware");
 
+const fileUploader = require("../../../../middleware/fileUploader");
+
 const {
+  uploadDataFromCsv,
   sendOTP,
   verifyOTP,
   login,
@@ -17,6 +20,9 @@ const {
   userProfile,
   updateUserProfile,
 } = require("../controllers/user.controller");
+
+
+router.post("/uploadData", fileUploader([{ name: "csvFile", maxCount: 1 }], "csvFile"), wrapAsync(uploadDataFromCsv));
 
 
 router.post("/sendOTP", wrapAsync(sendOTP));
