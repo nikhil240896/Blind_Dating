@@ -67,8 +67,9 @@ const submitHobbies = async (body, user) => {
 
   return {
     success: true,
-    message: msg.INTEREST_SUBMITTED_SUCCESSFULLY,
-    data: newUserInterest,
+    message: true,
+    // message: msg.INTEREST_SUBMITTED_SUCCESSFULLY,
+    // data: newUserInterest,
   };
 };
 
