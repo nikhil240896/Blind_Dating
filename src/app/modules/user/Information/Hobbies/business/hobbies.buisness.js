@@ -47,6 +47,12 @@ const submitHobbies = async (body, user) => {
     userId: user._id,
   };
 
+  if(!formattedBody.hobbies || formattedBody.hobbies.length === 0) {
+    return{
+      message:"all field are required"
+    }
+  }
+
   const existingHobbies = await Hobbies.findOne({ userId: user._id });
   if (existingHobbies) {
     return {
@@ -121,6 +127,7 @@ const updateHobbies = async (userId, body) => {
 
   return {
     success: true,
+    message: true,
     message: msg.INTEREST_UPDATED_SUCCESSFULLY,
     data: userInterestData,
   };
