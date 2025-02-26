@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema({
   },
   Budget: {
     type: String,
-    enum: ["500 INR or below", "500 INR to 1200 INR", "Above 1200 INR"],
+    // enum: ["500 INR or below", "500 INR to 1200 INR", "Above 1200 INR"],
     required: true,
     trim: true,
   },

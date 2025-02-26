@@ -71,9 +71,34 @@ routes.map((route) => {
   app.use(route.path, route.handler);
 });
 
+// runs every Wednesday at 12:00 AM
+cron.schedule("0 0 * * 3",
+  async () => {
+    try {
+      await createGroups();
+    } catch (error) {
+      console.error("Error executing assign function:", error);
+    }
+  },
+  {
+    timezone: "Asia/Kolkata", // Setting time zone to IST
+  }
+);
 
-cron.schedule("0 0 * * 3", createGroups); // runs every Wednesday at 12:00 AM
-cron.schedule("45 9 * * 3", assignRestaurantsToGroups); // runs every Wednesday at 9:45 AM (server time)
+// runs every Wednesday at 9:45 AM
+cron.schedule("45 9 * * 3",
+  async () => {
+    try {
+      await assignRestaurantsToGroups();
+    } catch (error) {
+      console.error("Error executing assign function:", error);
+    }
+  },
+  {
+    timezone: "Asia/Kolkata", // Setting time zone to IST
+  }
+);
+
 //cron.schedule("0 10 * * 3", assignRestaurantsToGroups); // runs every Wednesday at 10:00 AM
 
 server.listen(port, '0.0.0.0', () => {

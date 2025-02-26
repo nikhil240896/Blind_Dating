@@ -38,6 +38,7 @@ const createRating = async (body, user, params) => {
 
 };
 
+// Not being used here
 const getUserRatingData = async (user, params) => {
   const ratedUserId = params.id;
 

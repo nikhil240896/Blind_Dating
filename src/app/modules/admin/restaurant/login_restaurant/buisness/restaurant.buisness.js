@@ -11,7 +11,7 @@ const { sendFirebaseNotification } = require("../../../../../util/sendFirebaseNo
 const { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew } = require("../../../../../util/getNextWednesday")
 
 const createLoginId = async (Body, user) => {
-  const { restaurantName, location, gstNumber, username, password, state, city, area, locality, street } = Body;
+  const { restaurantName, managerNumber, contactName, backupNumber, budgetRange, location, gstNumber, username, password, state, city, area, locality, street } = Body;
 
   if (!restaurantName || !location || !gstNumber || !username || !password) {
     throw new Error(
@@ -44,6 +44,10 @@ const createLoginId = async (Body, user) => {
       type: "Point",
       coordinates: location.coordinates
     },
+    managerNumber,
+    contactName,
+    backupNumber,
+    budgetRange,
     state,
     city,
     area,
