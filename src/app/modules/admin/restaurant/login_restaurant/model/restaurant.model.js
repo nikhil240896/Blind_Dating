@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
 const restaurantSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-  name: { type: String, required: true, trim: true },
-
+  restaurantName: { type: String, required: true, trim: true },
+  username:{ type: String, required: true, trim: true },
   managerNumber: { type: String, required: true, trim: true },
   contactName: { type: String, required: true, trim: true },
   backupNumber: { type: String, required: true, trim: true },
@@ -10,7 +10,6 @@ const restaurantSchema = new mongoose.Schema({
   //budgetRange : { type : String, required : true, enum : ["Low", "Medium", "High"], default : "Low" },
 
   gstNumber: { type: String, required: true, trim: true },
-  id: { type: String, required: true, trim: true },
   password: { type: String, required: true, trim: true },
   roleId: { type: Number, required: true, default: 2 },   
 

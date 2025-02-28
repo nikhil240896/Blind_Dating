@@ -5,6 +5,7 @@ const { sendSmsFromTwilio } = require("../../../../util/springedge");
 
 const { User } = require("../models/user.model");
 const CryptoJS = require("crypto-js");
+const moment = require("moment-timezone");
 
 const csv = require("csv-parser");
 const fs = require("fs");
@@ -35,13 +36,13 @@ let validator = require("validator");
 //       if (!row["full name"] || !email || !formattedPhone) {
 //         throw new Error(`Missing required fields in row: ${JSON.stringify(row)}`);
 //       }
-      
+
 //       // const existingUser = await User.findOne({ phone: formattedPhone });
 //       // if (existingUser) {
 //       //   console.log(`User with phone number ${formattedPhone} already exists. Skipping insertion.`);
 //       //   return;
 //       // }
-      
+
 //       const user = {
 //         fullName: row["full name"],
 //         email: email,
@@ -64,7 +65,7 @@ let validator = require("validator");
 //         occupation: row.occupation,
 //         roleId: 0,
 //         role: row.role || "user",
-        
+
 //         // location: {
 //         //   type: "Point",
 //         //   coordinates: row.location ? row.location.split(",").map(Number) : [],
@@ -110,80 +111,80 @@ const uploadDataFromCsv = async (files) => {
 
 
   fs.createReadStream(filePath)
-  .pipe(csv())
-  .on("data", (row) => {
-    try {
-      const formattedPhone = row["phone number"].replace(/[^0-9]/g, "").replace(/^91/, "");
-      const email = row.email.split(",")[0].trim();
-      const spokenLanguages = row.languages ? row.languages.split(",").map(lang => lang.trim()) : [];
-      const hobbies = row.hobbies ? row.hobbies.split(",").map(hobby => hobby.trim()) : [];
-      const randomFourDigit = Math.floor(1000 + Math.random() * 9000);
+    .pipe(csv())
+    .on("data", (row) => {
+      try {
+        const formattedPhone = row["phone number"].replace(/[^0-9]/g, "").replace(/^91/, "");
+        const email = row.email.split(",")[0].trim();
+        const spokenLanguages = row.languages ? row.languages.split(",").map(lang => lang.trim()) : [];
+        const hobbies = row.hobbies ? row.hobbies.split(",").map(hobby => hobby.trim()) : [];
+        const randomFourDigit = Math.floor(1000 + Math.random() * 9000);
 
-      if (!row["full name"] || !email || !formattedPhone) {
-        throw new Error(`Missing required fields in row: ${JSON.stringify(row)}`);
-      }
-      
-      // const existingUser = await User.findOne({ phone: formattedPhone });
-      // if (existingUser) {
-      //   console.log(`User with phone number ${formattedPhone} already exists. Skipping insertion.`);
-      //   return;
-      // }
-      
-      users.push({
-        updateOne: {
-          filter: { phone: formattedPhone },
-          update: {
-            $set: {
-              fullName: row["full name"],
-              email: email,
-              phone: formattedPhone,
-              userName: row["full name"].split(" ").join("") + randomFourDigit,
-              countryCode: 91,
-              otp: "1234",
-              otpDate: new Date(),
-              isVerified: row.isVerified === "true",
-              password: "123456",
-              age: parseInt(row.age, 10),
-              currentCity: row.currentCity,
-              homeTown: row.homeTown,
-              spokenLanguage: spokenLanguages,
-              yourAge: row.age,
-              State: row.State || "Bengaluru",
-              Country: row.Country || "India",
-              hobbies: hobbies,
-              mealPreference: row["Meal preference"],
-              venuePreference: row["Venue Preference"],
-              budget: row.budget,
-              gender: row.gender,
-              occupation: row.occupation,
-              roleId: 0,
-              role: row.role || "user",
-              isDeleted: row.isDeleted === "true",
+        if (!row["full name"] || !email || !formattedPhone) {
+          throw new Error(`Missing required fields in row: ${JSON.stringify(row)}`);
+        }
+
+        // const existingUser = await User.findOne({ phone: formattedPhone });
+        // if (existingUser) {
+        //   console.log(`User with phone number ${formattedPhone} already exists. Skipping insertion.`);
+        //   return;
+        // }
+
+        users.push({
+          updateOne: {
+            filter: { phone: formattedPhone },
+            update: {
+              $set: {
+                fullName: row["full name"],
+                email: email,
+                phone: formattedPhone,
+                userName: row["full name"].split(" ").join("") + randomFourDigit,
+                countryCode: 91,
+                otp: "1234",
+                otpDate: new Date(),
+                isVerified: row.isVerified === "true",
+                password: "123456",
+                age: parseInt(row.age, 10),
+                currentCity: row.currentCity,
+                homeTown: row.homeTown,
+                spokenLanguage: spokenLanguages,
+                yourAge: row.age,
+                State: row.State || "Bengaluru",
+                Country: row.Country || "India",
+                hobbies: hobbies,
+                mealPreference: row["Meal preference"],
+                venuePreference: row["Venue Preference"],
+                budget: row.budget,
+                gender: row.gender,
+                occupation: row.occupation,
+                roleId: 0,
+                role: row.role || "user",
+                isDeleted: row.isDeleted === "true",
+              },
             },
+            upsert: true, // If the user is not found, insert a new one
           },
-          upsert: true, // If the user is not found, insert a new one
-        },
-      });
+        });
 
-    } catch (error) {
-      console.error("Error processing row:", row, error);
-    }
-  })
-  .on("end", async () => {
-    try {
-
-      if(users.length > 0) {
-        await User.bulkWrite(users);
+      } catch (error) {
+        console.error("Error processing row:", row, error);
       }
+    })
+    .on("end", async () => {
+      try {
 
-      return {
-        message : msg.success
+        if (users.length > 0) {
+          await User.bulkWrite(users);
+        }
+
+        return {
+          message: msg.success
+        }
+
+      } catch (error) {
+        console.error("Error inserting data:", error);
       }
-
-    } catch (error) {
-      console.error("Error inserting data:", error);
-    }
-  });
+    });
 
 }
 
@@ -192,7 +193,7 @@ const uploadDataFromCsv = async (files) => {
 
 
 const sendOTP = async (body) => {
-  let {  phone, countryCode = 91, password, userName, roleId = 0 } = body;
+  let { phone, countryCode = 91, password, userName, roleId = 0 } = body;
 
   let check = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
 
@@ -203,7 +204,7 @@ const sendOTP = async (body) => {
   if (!validator.isMobilePhone(phone)) throw msg.invalidPhone;
 
   // userName = userName || null;
-  if(!isValid(userName)) throw "userName is required";
+  if (!isValid(userName)) throw "userName is required";
 
   const foundUser = await User.findOne({
     $or: [{ phone: phone }, { userName: userName }],
@@ -288,7 +289,7 @@ const verifyOTP = async (body) => {
 };
 
 const login = async (body) => {
-  const { userName, password ,fcmToken, roleId} = body;
+  const { userName, password, fcmToken, roleId } = body;
 
   if (!isValid(userName)) throw "userName is required";
   if (!isValid(password)) throw "password is required";
@@ -305,8 +306,8 @@ const login = async (body) => {
     process.env.crypto_secret_key
   )
 
-  if(roleId === 1) foundUser.role = "admin"
-  
+  if (roleId === 1) foundUser.role = "admin"
+
   //const originalText = bytes.toString(CryptoJS.enc.Utf8);
 
   const originalText = password;
@@ -454,6 +455,22 @@ const updateUserProfile = async (user, body) => {
   };
 };
 
+const calculateTimeStamp = async () => {
+
+  let now = moment().tz("Asia/Kolkata"); // Changed to Indian timezone
+  let nextWednesday = now.clone().day(3).hour(20).minute(0).second(0);
+
+  // If today is Wednesday and past 8:00 PM, move to next week's Wednesday
+  if (now.day() > 3 || (now.day() === 3 && now.hour() >= 20)) {
+    nextWednesday.add(7, "days");
+  }
+
+  return {
+    msg: msg.success,
+    timestamp: nextWednesday.unix()
+  };
+};
+
 module.exports = {
   uploadDataFromCsv,
   sendOTP,
@@ -464,4 +481,5 @@ module.exports = {
   verifyResetOtp,
   userProfile,
   updateUserProfile,
+  calculateTimeStamp
 };

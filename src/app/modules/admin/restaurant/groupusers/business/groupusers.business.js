@@ -7,153 +7,12 @@ const {
 
 const { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew } = require("../../../../../util/getNextWednesday");
 
-const {groupUsersByLocation, groupUsersByAge, balanceGender, calculateDistance, groupUsersByHobby } = require("../../../../../util/groupUsersFiltrationFunctions");
+const { groupUsersByLocation, groupUsersByAge, balanceGender, calculateDistance, groupUsersByHobby } = require("../../../../../util/groupUsersFiltrationFunctions");
 
 const {
     findNearbyRestaurants,
     normalizeHobbies,
 } = require("../../../../../util/findNearbyRestaurants");
-
-
-// const groupUsers = async () => {
-//     const approvedBookings = await Booking.find({ status: "accepted", grouped: false }).populate("userId");
-
-//     const restaurantGroups = {};
-
-//     // Group users by restaurant
-//     approvedBookings.forEach((booking) => {
-//         if (!restaurantGroups[booking.restaurantId]) {
-//             restaurantGroups[booking.restaurantId] = [];
-//         }
-//         restaurantGroups[booking.restaurantId].push(booking.userId);
-//     });
-
-//     let ungroupedUsers = []; // Store ungrouped users for reassignment
-
-//     for (const [restaurantId, users] of Object.entries(restaurantGroups)) {
-//         if (users.length < 6) {
-//             ungroupedUsers.push(...users); // Store ungrouped users for reassignment
-//             continue;
-//         }
-
-//         // Group size is always 6
-//         const groupSize = 6;
-
-//         // Separate users by gender
-//         let males = users.filter((user) => user.gender === "Male");
-//         let females = users.filter((user) => user.gender === "Female");
-
-//         let createdGroups = 0;
-
-//         while (males.length >= 3 && females.length >= 3) {
-//             let tempGroup = [];
-
-//             // Pick 3 males and 3 females
-//             for (let i = 0; i < 3; i++) {
-//                 tempGroup.push(males.shift());
-//                 tempGroup.push(females.shift());
-//             }
-
-//             // Ensure at least one common hobby among all members
-//             const commonHobbies = tempGroup.reduce((acc, user) => acc.filter((h) => user.hobbies.includes(h)), tempGroup[0].hobbies);
-//             if (commonHobbies.length === 0) continue; // Skip if no common hobby
-
-//             // Ensure age difference is within 2 years
-//             const ages = tempGroup.map((u) => u.age);
-//             const minAge = Math.min(...ages);
-//             const maxAge = Math.max(...ages);
-//             if (maxAge - minAge > 3) continue; // Skip if age difference > 2 years
-
-//             // Create a new group
-//             await Group.create({
-//                 restaurantId,
-//                 users: tempGroup.map((u) => u._id),
-//                 size: groupSize,
-//                 meetingDate: getNextWednesday()
-//             });
-
-//             // Mark these users as grouped
-//             await Booking.updateMany(
-//                 { userId: { $in: tempGroup.map((u) => u._id) }, restaurantId },
-//                 { $set: { grouped: true } }
-//             );
-
-//             createdGroups++;
-//             console.log(`Created group ${createdGroups} of ${groupSize} at restaurant ${restaurantId}`);
-//         }
-
-//         // Add leftover users who couldn't form a group
-//         ungroupedUsers.push(...males, ...females);
-//     }
-
-//     // Now reassign ungrouped users to nearby restaurants
-//     if (ungroupedUsers.length > 0) {
-//         console.log(`Reassigning ${ungroupedUsers.length} ungrouped users to nearby restaurants...`);
-
-//         let reassignedUsers = new Set();
-
-//         for (let user of ungroupedUsers) {
-//             if (reassignedUsers.has(user._id)) continue; // Skip if already reassigned
-
-//             // Find nearby restaurants (implement this function based on location data)
-//             let nearbyRestaurants = await findNearbyRestaurants(user.location, 2);
-
-//             for (let restaurant of nearbyRestaurants) {
-//                 // Check if any existing group at this restaurant has space
-//                 let existingGroup = await Group.findOne({
-//                     restaurantId: restaurant._id,
-//                     size: 6,
-//                     users: { $size: { $lt: 6 } } // Find a group with space
-//                 });
-
-//                 if (existingGroup) {
-//                     existingGroup.users.push(user._id);
-//                     await existingGroup.save();
-//                     await Booking.updateOne({ userId: user._id }, { $set: { grouped: true, restaurantId: restaurant._id } });
-//                     reassignedUsers.add(user._id);
-//                     console.log(`User ${user._id} reassigned to existing group at restaurant ${restaurant._id}`);
-//                     break;
-//                 }
-//             }
-
-//             // If no existing group found, attempt to create a new group with other ungrouped users
-//             if (!reassignedUsers.has(user._id)) {
-//                 let potentialGroup = [user];
-
-//                 for (let otherUser of ungroupedUsers) {
-//                     if (otherUser._id !== user._id && !reassignedUsers.has(otherUser._id) && potentialGroup.length < 6) {
-//                         // Ensure gender balance
-//                         let maleCount = potentialGroup.filter(u => u.gender === "Male").length;
-//                         let femaleCount = potentialGroup.filter(u => u.gender === "Female").length;
-
-//                         if (otherUser.gender === "Male" && maleCount < 3) {
-//                             potentialGroup.push(otherUser);
-//                         } else if (otherUser.gender === "Female" && femaleCount < 3) {
-//                             potentialGroup.push(otherUser);
-//                         }
-//                     }
-//                 }
-
-//                 if (potentialGroup.length === 6) {
-//                     await Group.create({
-//                         restaurantId: nearbyRestaurants[0]._id,
-//                         users: potentialGroup.map((u) => u._id),
-//                         size: 6,
-//                         meetingDate: getNextWednesday()
-//                     });
-
-//                     await Booking.updateMany(
-//                         { userId: { $in: potentialGroup.map((u) => u._id) } },
-//                         { $set: { grouped: true, restaurantId: nearbyRestaurants[0]._id } }
-//                     );
-
-//                     potentialGroup.forEach(u => reassignedUsers.add(u._id));
-//                     console.log(`Created new reassigned group at restaurant ${nearbyRestaurants[0]._id}`);
-//                 }
-//             }
-//         }
-//     }
-// };
 
 
 // const groupUsers = async () => {
@@ -561,6 +420,66 @@ const {
 //     }
 // };
 
+
+// 1
+
+// const createGroups = async () => {
+//     try {
+//         // Fetch users with pending bookings
+//         const pendingBookings = await Booking.find({ status: "pending", grouped: false })
+//             .populate("userId")
+//             .lean();
+
+//         if (!pendingBookings.length) return console.log("No pending bookings found.");
+
+//         const users = pendingBookings.map(booking => booking.userId);
+
+//         // Group users by location (3 km radius)
+//         const groupedByLocation = groupUsersByLocation(users, 3);
+
+//         for (const locationGroup of groupedByLocation) {
+//             // Filter by age difference (≤3 years)
+//             const ageFilteredGroups = groupUsersByAge(locationGroup, 3);
+
+//             for (const ageGroup of ageFilteredGroups) {
+//                 // Ensure they share at least one hobby
+//                 const hobbyFilteredGroups = groupUsersByHobby(ageGroup);
+
+//                 for (const validGroup of hobbyFilteredGroups) {
+//                     // Step 1: Form groups of 6, then extend to 7 or 8
+//                     const { groups, ungroupedUsers } = balanceGender(validGroup);
+
+//                     for (const genderBalancedGroup of groups) {
+//                         // Create a new group in the database
+//                         await Group.create({
+//                             users: genderBalancedGroup.map(user => user._id),
+//                             size: genderBalancedGroup.length,
+//                             meetingDate: getNextWednesdayNew()
+//                         });
+
+//                         // Update user bookings as grouped
+//                         await Booking.updateMany(
+//                             { userId: { $in: genderBalancedGroup.map(user => user._id) } },
+//                             { $set: { grouped: true, status: "accepted" } }
+//                         );
+
+//                         console.log(`Group created with ${genderBalancedGroup.length} users`);
+//                     }
+
+//                     // Any remaining ungrouped users will be considered in the next run
+//                     if (ungroupedUsers.length) {
+//                         console.log(`${ungroupedUsers.length} users remained ungrouped.`);
+//                     }
+//                 }
+//             }
+//         }
+//     } catch (error) {
+//         console.error("Error creating groups:", error);
+//     }
+// };
+
+
+// 2
 const createGroups = async () => {
     try {
         // Fetch users with pending bookings
@@ -570,51 +489,65 @@ const createGroups = async () => {
 
         if (!pendingBookings.length) return console.log("No pending bookings found.");
 
-        const users = pendingBookings.map(booking => booking.userId);
+        const users = pendingBookings.map(booking => booking.userId).filter(user => user); // Ensure user exists
 
-        // Group users by location (3 km radius)
-        const groupedByLocation = groupUsersByLocation(users, 3);
+        // Separate users into two categories: 18-21 and above 21
+        const ageGroup18to21 = users.filter(user => user.yourAge  >= 18 && user.yourAge  <= 21);
+        const ageGroupAbove21 = users.filter(user => user.yourAge  > 21);
 
-        for (const locationGroup of groupedByLocation) {
-            // Filter by age difference (≤2 years)
-            const ageFilteredGroups = groupUsersByAge(locationGroup, 2);
+        // Function to process each age group
+        const processAgeGroup = async (ageGroup) => {
+            if (!ageGroup.length) return;
 
-            for (const ageGroup of ageFilteredGroups) {
-                // Ensure they share at least one hobby
-                const hobbyFilteredGroups = groupUsersByHobby(ageGroup);
+            // Group users by location (3 km radius)
+            const groupedByLocation =  groupUsersByLocation(ageGroup, 3);
 
-                for (const validGroup of hobbyFilteredGroups) {
-                    // Step 1: Form groups of 6, then extend to 7 or 8
-                    const { groups, ungroupedUsers } = balanceGender(validGroup);
+            for (const locationGroup of groupedByLocation) {
+                // Filter by age difference (≤3 years)
+                const ageFilteredGroups =  groupUsersByAge(locationGroup, 3);
 
-                    for (const genderBalancedGroup of groups) {
-                        // Create a new group in the database
-                        await Group.create({
-                            users: genderBalancedGroup.map(user => user._id),
-                            size: genderBalancedGroup.length,
-                            meetingDate: getNextWednesdayNew()
-                        });
+                for (const ageGroup of ageFilteredGroups) {
+                    // Ensure they share at least one hobby
+                    const hobbyFilteredGroups =  groupUsersByHobby(ageGroup);
 
-                        // Update user bookings as grouped
-                        await Booking.updateMany(
-                            { userId: { $in: genderBalancedGroup.map(user => user._id) } },
-                            { $set: { grouped: true, status: "accepted" } }
-                        );
+                    for (const validGroup of hobbyFilteredGroups) {
+                        // Step 1: Form groups of 6, then extend to 7 or 8
+                        const { groups, ungroupedUsers } = balanceGender(validGroup);
 
-                        console.log(`Group created with ${genderBalancedGroup.length} users`);
-                    }
+                        for (const genderBalancedGroup of groups) {
+                            // Create a new group in the database
+                            await Group.create({
+                                users: genderBalancedGroup.map(user => user._id),
+                                size: genderBalancedGroup.length,
+                                meetingDate: getNextWednesdayNew()
+                            });
 
-                    // Any remaining ungrouped users will be considered in the next run
-                    if (ungroupedUsers.length) {
-                        console.log(`${ungroupedUsers.length} users remained ungrouped.`);
+                            // Update user bookings as grouped
+                            await Booking.updateMany(
+                                { userId: { $in: genderBalancedGroup.map(user => user._id) } },
+                                { $set: { grouped: true, status: "accepted" } }
+                            );
+
+                            console.log(`Group created with ${genderBalancedGroup.length} users`);
+                        }
+
+                        // Any remaining ungrouped users will be considered in the next run
+                        if (ungroupedUsers.length) {
+                            console.log(`${ungroupedUsers.length} users remained ungrouped.`);
+                        }
                     }
                 }
             }
-        }
+        };
+
+        // Process both age groups separately
+        await processAgeGroup(ageGroup18to21);
+        await processAgeGroup(ageGroupAbove21);
     } catch (error) {
         console.error("Error creating groups:", error);
     }
 };
+
 
 
 

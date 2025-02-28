@@ -26,7 +26,7 @@ const UserSchema = new mongoose.Schema(
     Country: { type: String },
     
     hobbies: [{ type: String, trim: true }],
-    mealPreference : { type : String , trim : true }, // Vegetarian, Non-Vegetarian
+    mealPreference : { type : String , trim : true }, // "Veg Only" ,"Non-Veg Only" ,"No Restrictions"
     venuePreference : { type : String , trim : true }, // Food & Alcohol, Food Only
     budget : { type : String, required : true, enum : ["₹", "₹₹", "₹₹₹"], default : "₹" },
     gender: { type: String, trim: true }, // , enum: ["Male", "Female", "Others"]

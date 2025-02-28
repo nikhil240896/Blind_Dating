@@ -16,7 +16,12 @@ const app = express();
 app.use(express.json());
 const server = http.createServer(app);
 const path = require("path");
-app.use(cors("*"));
+
+app.use(cors({
+  origin: "*",
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
 app.use(bodyParser.json());
 app.use(
@@ -70,6 +75,9 @@ routes.map((route) => {
   console.log(`Registering route: ${route.path}`); // Log the route being registered
   app.use(route.path, route.handler);
 });
+
+//cron.schedule("* * * * *", createGroups);
+//cron.schedule("* * * * *", assignRestaurantsToGroups);
 
 // runs every Wednesday at 12:00 AM
 cron.schedule("0 0 * * 3",

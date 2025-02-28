@@ -1,12 +1,13 @@
 const { msg } = require("../../../../../../config/message");
 const { userInterest } = require("../model/interest.model");
+const { User } = require("../../../Registration/models/user.model");
 const { isValid } = require("../../../../../middleware/validator.middleware");
 
 const submitUserInterest = async (body, user) => {
   console.log("Received body:", body);
 
   if (!isValid(body)) {
-    throw new Error(msg.INVALID_DATA);
+    return { messsage : "Please submit Your data"};
   }
 
   const newUserInterest = new userInterest({
@@ -18,50 +19,59 @@ const submitUserInterest = async (body, user) => {
   if (existingHobbies) {
     return{
       message: msg.ALREADY_SUBMITTED,
-      data:newUserInterest,
+      data: existingHobbies,
     }
   }
 
-  await newUserInterest.save();
+  const findUser = await User.findById(user._id);
+  if (!findUser) {
+    return { message : "User not found"};
+  }
+
+  findUser.mealPreference = body.Diet;
+  findUser.venuePreference = body.Venue;
+  findUser.budget = body.Budget;
+
+  const findUserPromise =  findUser.save({ validateBeforeSave: false });
+  const newUserInterestPromise = newUserInterest.save();
+
+  await Promise.all([findUserPromise, newUserInterestPromise]);
 
   return {
     success: true,
-    message: msg.INTEREST_SUBMITTED_SUCCESSFULLY,
+    message: "User interest data submitted successfully",
     data: newUserInterest,
   };
 };
 
 
-const getUserInterest = async (userId) => {
-  if (!userId) {
+const getUserInterest = async (user) => {
+  if (!user._id) {
     throw new Error("User not authenticated");
   }
-  const userInterestData = await userInterest
-    .findOne({ userId })
-    .select("Diet Venue All_girls Budget _id");
+  const userInterestData = await userInterest.findOne({ userId: user._id });
+    
   if (!userInterestData) {
-    const error = new Error("User interest data not found");
-    error.status = 404;
-    throw error;
+    return { message : "User interest data not found"};
   }
-  const { Diet, Venue, All_girls ,Budget, _id } = userInterestData;
+
   return {
     success: true,
-    data: { Diet, Venue,All_girls, Budget, _id },
+    data: userInterestData,
   };
 };
 
-const updateUserInterest = async (userId, body) => {
+const updateUserInterest = async (user, body) => {
   // Validate if the provided data is correct
   if (!isValid(body)) {
-    throw new Error(msg.INVALID_DATA);
+    return { messsage : "Please submit Your data"};
   }
 
   // Find the existing user interest data
-  const userInterestData = await userInterest.findOne({ userId });
+  const userInterestData = await userInterest.findOne({ userId : user._id });
 
   if (!userInterestData) {
-    throw new Error("User interest data not found");
+    return { message : "User interest data not found"};
   }
 
   // Update the user interest data with the provided body
@@ -70,12 +80,23 @@ const updateUserInterest = async (userId, body) => {
   userInterestData.All_girls = body.All_girls || userInterestData.All_girls;
   userInterestData.Budget = body.Budget || userInterestData.Budget;
 
-  // Save the updated user interest data
-  await userInterestData.save();
+  const findUser = await User.findById(user._id);
+  if (!findUser) {
+    return { message : "User not found"};
+  }
+
+  findUser.mealPreference = body.Diet || findUser.mealPreference;
+  findUser.venuePreference = body.Venue || findUser.venuePreference;
+  findUser.budget = body.Budget || findUser.budget;
+
+  const findUserUpdatePromise =  findUser.save({ validateBeforeSave: false });
+  const userInterestUpdatePromise = userInterestData.save({ validateBeforeSave: false });
+
+  await Promise.all([findUserUpdatePromise, userInterestUpdatePromise]);
 
   return {
     success: true,
-    message: msg.INTEREST_UPDATED_SUCCESSFULLY,
+    message: "You have successfully updated your data",
     data: userInterestData,
   };
 };
@@ -86,7 +107,7 @@ const deleteUserInterest = async (user, query) => {
     const deletionResult = await userInterest.deleteOne({ userId: user._id });
 
     if (deletionResult.deletedCount === 0) {
-      throw new Error("User interest data not found");
+      return { message : "User interest data not found"};
     }
 
     return {

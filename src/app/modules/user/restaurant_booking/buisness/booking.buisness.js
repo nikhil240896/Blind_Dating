@@ -10,14 +10,30 @@ const createBooking = async (user) => {
   try {
     const userId = user._id;
 
-    // Check if the current time is between 8:00 PM on Tuesday and 12:00 AM on Thursday
-    const isTuesdayAfter8PM = currentTime.day() === 2 && currentTime.hour() >= 20; // Tuesday after 8:00 PM
-    const isBeforeThursdayMidnight = currentTime.day() === 3 && currentTime.hour() === 0 && currentTime.minute() === 0; // Before 12:00 AM Thursday
+    const currentTime = moment().tz("Asia/Kolkata");
 
-    // If it's not within the allowed time, reject the booking
-    if (!(isTuesdayAfter8PM || isBeforeThursdayMidnight)) {
-      return { success: false, message: "Booking is only allowed after 8:00 PM on Tuesday and before 12:00 AM on Thursday." };
+    
+    // // Check if the current time is between 8:00 PM on Tuesday and 12:00 AM on Thursday
+    // const isTuesdayAfter8PM = currentTime.day() === 2 && currentTime.hour() >= 20; // Tuesday after 8:00 PM
+    // const isBeforeThursdayMidnight = currentTime.day() === 4 && currentTime.hour() === 0 && currentTime.minute() === 0; // Before 12:00 AM Thursday
+    
+    // // If it's not within the allowed time, reject the booking
+    // if (!(isTuesdayAfter8PM || isBeforeThursdayMidnight)) {
+    //   return { success: false, message: "Booking is only allowed after 8:00 PM on Tuesday and before 12:00 AM on Thursday." };
+    // }
+
+
+    // Block booking between Tuesday 8 PM and Thursday 12 AM
+    const isAfterTuesday8PM = currentTime.day() === 2 && currentTime.hour() >= 20; // After Tuesday 8 PM
+    const isBeforeThursdayMidnight = currentTime.day() === 4 && currentTime.hour() < 0; // Before 12 AM Thursday
+
+    if (isAfterTuesday8PM || isBeforeThursdayMidnight) {
+      return { 
+        success: false, 
+        message: "Booking is NOT allowed between Tuesday 8:00 PM and Thursday 12:00 AM (IST)." 
+      };
     }
+
   
     await Booking.create({
       userId,
@@ -60,10 +76,15 @@ const getAllBookingsWithGroupMemebers = async (user) => {
       .lean() // Use lean to get plain JavaScript objects
       .sort({ createdAt: -1 });
 
-    if (!groups || groups.length === 0) throw new Error('No booking group found');
+    if (!groups || groups.length === 0) {
+      return { message: "No booking group found" };
+    };
 
     // Calculate average ratings for each user in the group
     for (let group of groups) {
+
+      group.users = group.users.filter(userInGroup => userInGroup._id.toString() !== userId.toString());
+
       for (let userInGroup of group.users) {
         // Get the average punctuality and politeness ratings for the user
         const ratings = await Rating.aggregate([

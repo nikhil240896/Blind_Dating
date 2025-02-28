@@ -17,6 +17,7 @@ const {
     getAcceptedBookings,
     getRejectedBookings,
     updateBooking,
+    updateConcludedMeetings,
     getMembersOfSingleGroup,
     getUniqueCities,
     getUniqueAreas,
@@ -33,6 +34,7 @@ router.get("/getPendingBookings", restaurantAuthenticate, wrapAsync(getPendingBo
 router.get("/getAcceptedBookings", restaurantAuthenticate, wrapAsync(getAcceptedBookings));
 router.get("/getRejectedBookings", restaurantAuthenticate, wrapAsync(getRejectedBookings));
 router.patch("/updateBooking/:id", restaurantAuthenticate, wrapAsync(updateBooking));
+router.patch("/updateConcludedMeetings/:id", restaurantAuthenticate, wrapAsync(updateConcludedMeetings));
 router.get("/getMembersOfSingleGroup/:id", restaurantAuthenticate, wrapAsync(getMembersOfSingleGroup));
 router.get("/getUniqueCities", adminAuthenticate, wrapAsync(getUniqueCities));
 router.get("/getUniqueAreas", adminAuthenticate, wrapAsync(getUniqueAreas));

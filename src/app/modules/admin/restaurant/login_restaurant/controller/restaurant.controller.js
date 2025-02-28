@@ -8,6 +8,7 @@ const{
     getAcceptedBookings,
     getRejectedBookings,
     updateBooking, 
+    updateConcludedMeetings,
     getMembersOfSingleGroup,
     getUniqueCities,
     getUniqueAreas,
@@ -24,6 +25,7 @@ exports.getPendingBookings = async (req) => await getPendingBookings(req.user);
 exports.getAcceptedBookings =  async (req) => await getAcceptedBookings(req.user);
 exports.getRejectedBookings =  async (req) => await getRejectedBookings(req.user);
 exports.updateBooking  = async (req) => await updateBooking (req.params, req.body, req.user);
+exports.updateConcludedMeetings = async (req) => await updateConcludedMeetings(req.params, req.body, req.user);
 exports.getMembersOfSingleGroup =  async (req) => await getMembersOfSingleGroup(req.params, req.user);
 exports.getUniqueCities =  async (req) => await getUniqueCities(req.user);
 exports.getUniqueAreas =  async (req) => await getUniqueAreas(req.user);

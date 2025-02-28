@@ -8,7 +8,8 @@ const { request } = require("express");
 const { generateAuthToken } = require("../../../../../util/generate.token");
 const { getFcmTokensForRestaurants } = require("../../../../../util/getFcmTokensForRestaurants");
 const { sendFirebaseNotification } = require("../../../../../util/sendFirebaseNotification");
-const { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew } = require("../../../../../util/getNextWednesday")
+const { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew } = require("../../../../../util/getNextWednesday");
+const { TrunkPage } = require("twilio/lib/rest/trunking/v1/trunk");
 
 const createLoginId = async (Body, user) => {
   const { restaurantName, managerNumber, contactName, backupNumber, budgetRange, location, gstNumber, username, password, state, city, area, locality, street } = Body;
@@ -36,9 +37,9 @@ const createLoginId = async (Body, user) => {
 
   const newRestaurant = new admin_Restaurant({
     userId: user._id,
-    Name: restaurantName,
-    GSTnumber: gstNumber,
-    id: username,
+    restaurantName: restaurantName,
+    username : username,
+    gstNumber: gstNumber,
     password: password,
     location: {
       type: "Point",
@@ -70,16 +71,20 @@ const loginRestaurant = async (body) => {
     throw new Error("Both username and password are required.");
   }
 
-  const restaurant = await admin_Restaurant.findOne({ Name: username });
+  const restaurant = await admin_Restaurant.findOne({ username: username });
 
   if (!restaurant) {
     throw new Error("Invalid username or password.");
   }
 
-  const verifyPassword = await bcrypt.compare(password, restaurant.password);
+  // const verifyPassword = await bcrypt.compare(password, restaurant.password);
 
-  if (!verifyPassword) {
-    throw new Error("Invalid username or password.");
+  // if (!verifyPassword) {
+  //   throw new Error("Invalid username or password.");
+  // }
+
+  if(restaurant.password !== password) {
+    return { message : "Invalid username or password." }
   }
 
   return {
@@ -260,6 +265,39 @@ const updateBooking = async (params, body, user) => {
   };
 };
 
+
+const updateConcludedMeetings = async (params, body, user) => {
+
+  const booking = await RestaurantAssignment.findById(params.id);
+
+  if (user._id.toString() !== booking.restaurantId.toString()) {
+    return { message: "You are not eligible to update this." };
+  }
+
+  if (!booking) {
+    return { message: "Booking not found." };
+  }
+
+  const groupDoc = await Group.findById(booking.groupId);
+
+  if (body.meetingConcluded === true) {
+    booking.meetingConcluded = true;
+    const bookingPromise = booking.save();
+
+    groupDoc.meetingConcluded = true;
+    const groupDocPromise = groupDoc.save();
+
+    await Promise.all([bookingPromise, groupDocPromise]);
+  }
+
+  return {
+    message: msg.success,
+    data: "Booking data updated succefully.",
+  };
+
+}
+
+
 const getMembersOfSingleGroup = async (params, user) => {
 
   const groupId = params.id; // .populate('users', 'userName firstName lastName occupation gender hobbies');
@@ -431,6 +469,7 @@ module.exports = {
   getAcceptedBookings,
   getRejectedBookings,
   updateBooking,
+  updateConcludedMeetings,
   getMembersOfSingleGroup,
   getUniqueCities,
   getUniqueAreas,

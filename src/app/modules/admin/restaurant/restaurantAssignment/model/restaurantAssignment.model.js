@@ -7,6 +7,7 @@ const RestaurantAssignmentSchema = new mongoose.Schema({
   status: { type: String, enum: ["Pending", "Accept", "Reject"], default: "Pending" }, 
   groupSize : { type : Number },
   meetingDate : { type : Date },
+  meetingConcluded : { type : Boolean, default : false},
   createdAt : { type : Date, default : Date.now },
 
 });

@@ -19,6 +19,7 @@ const {
   verifyResetOtp,
   userProfile,
   updateUserProfile,
+  calculateTimeStamp
 } = require("../controllers/user.controller");
 
 
@@ -33,5 +34,6 @@ router.post("/resetPassword", wrapAsync(resetPassword));
 router.post("/verifyResetOtp", wrapAsync(verifyResetOtp));
 router.get("/userProfile", authuthenticate, wrapAsync(userProfile));
 router.put("/updateUserProfile", authuthenticate, wrapAsync(updateUserProfile));
+router.get("/calculateTimeStamp", wrapAsync(calculateTimeStamp));
 
 module.exports = router;

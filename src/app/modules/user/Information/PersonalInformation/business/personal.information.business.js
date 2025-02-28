@@ -78,7 +78,7 @@ const fillInformations = async (body) => {
   };
 };
 
-const submitUserData = async (user,body) => {
+const submitUserData = async (user, body) => {
   const userInfo = await fillInformations(body);
 
   const existingUser = user;
@@ -96,7 +96,7 @@ const submitUserData = async (user,body) => {
     existingUser.spokenLanguage = userInfo.spokenLanguage;
     existingUser.location = userInfo.location;
     existingUser.hobbies=userInfo.hobbies;
-
+    existingUser.email=userInfo.email;
     if (body.lat && body.lng) {
       existingUser.location = {
         type: "Point",
@@ -112,7 +112,9 @@ const submitUserData = async (user,body) => {
     const newUser = new User({
       firstName: userInfo.firstName,
       lastName: userInfo.lastName,
-      phoneNumber: userInfo.phoneNumber,
+      fullName : `${userInfo.firstName} ${userInfo.lastName}`, // not to be sent from postman
+      email: userInfo.email,
+      // phoneNumber: userInfo.phoneNumber,
       language: userInfo.language,
       yourAge: userInfo.yourAge,
       State: userInfo.State,
