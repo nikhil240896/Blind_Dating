@@ -5,54 +5,39 @@ const {isValid}= require("../../../../../middleware/validator.middleware");
 const submitNetworking = async (body, user) => {
   console.log("Received body:", body);
 
+  const existingNetworking = await networkingInterest.findOne({
+    userId: user._id,
+  });
+  
+  if (existingNetworking) {
+    return { message: "You have already submitted your data" };
+  }
+
   const newUserNetworking = new networkingInterest({
     ...body,
     userId: user._id,
   });
 
-  const existingNetworking = await networkingInterest.findOne({
-    userId: user._id,
-  });
-  if (existingNetworking) {
-    return {
-      message: msg.ALREADY_SUBMITTED,
-      data: newUserNetworking,
-    };
-  }
-
   await newUserNetworking.save();
+
   return {
     success: true,
-    // message:msg.SUCCESS,
+    message: "You have successfully submitted your data",
     data: newUserNetworking,
   };
 };
 
-const getNetworking = async (userId) => {
-  if (!userId) {
-    throw new Error("User not authenticated");
-  }
+const getNetworking = async (user) => {
+  
   const newUserNetworking = await networkingInterest
-    .findOne({ userId })
+    .findOne({ userId : user._id})
     .select(
-      "funNightOut networking industry designation  yearsOfExperience interestedInSameIndustry linkedinProfile _id"
+      "funNightOut networking industry designation yearsOfExperience interestedInSameIndustry linkedinProfile _id"
     );
 
   if (!newUserNetworking) {
-    const error = new Error("User Networking data not found");
-    throw error;
+    return { message: "User Networking data not found" };
   }
-
-  const {
-    funNightOut,
-    networking,
-    industry,
-    designation,
-    yearsOfExperience,
-    interestedInSameIndustry,
-    linkedinProfile,
-    _id,
-  } = newUserNetworking;
 
   return {
     success: true,
@@ -60,13 +45,12 @@ const getNetworking = async (userId) => {
   };
 };
 
-const updateNetworking = async (userId, body) => {
-    if(!isValid(body)){
-        throw new Error(msg.INVALID_DATA);
-    }
-    const networkingData = await networkingInterest.findOne({userId});
-    if(!networkingData){
-        throw new Error("User Networking data not found");
+const updateNetworking = async (user, body) => {
+    
+    const networkingData = await networkingInterest.findOne({ userId : user._id });
+
+    if (!networkingData) {
+        return { message : "User Networking data not found" }
     }
 
     networkingData.funNightOut = body.funNightOut || networkingData.funNightOut;
@@ -78,9 +62,10 @@ const updateNetworking = async (userId, body) => {
     networkingData.linkedinProfile = body.linkedinProfile || networkingData.linkedinProfile;
 
     await networkingData.save();
+
     return {
         success: true,
-        message: msg.SUCCESS,
+        message: "You have successfully submitted your data",
         data: networkingData,
     };
 };

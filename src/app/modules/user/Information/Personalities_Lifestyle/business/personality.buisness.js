@@ -3,10 +3,15 @@ const { Personality } = require("../model/personality.model");
 const { isValid } = require("../../../../../middleware/validator.middleware");
 
 const submitPersonality = async (body, user) => {
-  console.log("Received body:", body);
 
-  if (!isValid(body)) {
-    throw new Error(msg.INVALID_DATA);
+  if (Object.keys(body).length === 0) {
+    return { message: "Please submit Your data" };
+  }
+
+  const existingHobbies = await Personality.findOne({ userId: user._id });
+
+  if (existingHobbies) {
+    return { message: "You have already submitted your data" }
   }
 
   const newUserInterest = new Personality({
@@ -14,55 +19,39 @@ const submitPersonality = async (body, user) => {
     userId: user._id,
   });
 
-  const existingHobbies = await Personality.findOne({ userId: user._id });
-  if (existingHobbies) {
-    // throw new Error(msg.ALREADY_SUBMITTED);
-    return{
-      message: msg.ALREADY_SUBMITTED,
-      data:newUserInterest,
-    }
-  }
-
   await newUserInterest.save();
 
   return {
     success: true,
-    message: msg.INTEREST_SUBMITTED_SUCCESSFULLY,
+    message: "User data submitted successfully",
     data: newUserInterest,
   };
 };
 
 
-const getPersonality = async (userId) => {
-  if (!userId) {
-    throw new Error("User not authenticated");
-  }
+const getPersonality = async (user) => {
+  
   const userInterestData = await Personality
-    .findOne({ userId })
+    .findOne({ userId : user._id })
     .select("Group_Setting Pets You_go_out Spend_Weekends _id");
+
   if (!userInterestData) {
-    const error = new Error("User interest data not found");
-    error.status = 404;
-    throw error;
+    return { message : "User interest data not found"};
   }
-  const { Group_Setting,Pets,You_go_out,Spend_Weekends, _id } =userInterestData;
+
   return {
     success: true,
-    data: { Group_Setting,Pets,You_go_out,Spend_Weekends, _id },
+    data: userInterestData,
   };
 };
 
-const updatePersonality = async (userId, body) => {
-  // Validate if the provided data is correct
-  if (!isValid(body)) {
-    throw new Error(msg.INVALID_DATA);
-  }
+const updatePersonality = async (user, body) => {
 
   // Find the existing user interest data
-  const userInterestData = await Personality.findOne({ userId });
+  const userInterestData = await Personality.findOne({ userId : user._id });
 
   if (!userInterestData) {
-    throw new Error("User interest data not found");
+    return { message : "User interest data not found" };
   }
 
   // Update the user interest data with the provided body
@@ -76,8 +65,7 @@ const updatePersonality = async (userId, body) => {
 
   return {
     success: true,
-    message: msg.INTEREST_UPDATED_SUCCESSFULLY,
-    data: userInterestData,
+    message: "Data updated successfully",
   };
 };
 

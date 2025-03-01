@@ -136,9 +136,7 @@ const submitUserData = async (user, body) => {
 };
 
 const getUserData = async (user) => {
-  if (!user) {
-    throw new Error("User not authenticated");
-  }
+
   return {
     msg: msg.success,
     data: {
@@ -159,12 +157,11 @@ const getUserData = async (user) => {
       hobbies:user.hobbies,
     },
   };
+
 };
 
 const updateUserData = async (user, updatedData) => {
-  if (!user) {
-    throw new Error("User not authenticated");
-  }
+  
   user.firstName = updatedData.firstName || user.firstName;
   user.lastName = updatedData.lastName || user.lastName;
   user.language = updatedData.language || user.language;
@@ -177,20 +174,17 @@ const updateUserData = async (user, updatedData) => {
   user.occupation = updatedData.occupation || user.occupation;
   user.hobbies  = updatedData.hobbies || user.hobbies;
   user.updatedAt = new Date();
+
   await user.save();
 
   return {
     msg: msg.success,
   };
+
 };
 
 const deleteUserData = async (user) => {
-  if (!user) {
-    return {
-      status: "error",
-      message: "User not found",
-    };
-  }
+  
   user.firstName = null;
   user.lastName = null;
   user.email = null;
@@ -204,10 +198,12 @@ const deleteUserData = async (user) => {
   user.spokenLanguage = null;
 
   await user.save();
+
   return {
     status: "success",
     message: "User form data deleted successfully.",
   };
+  
 };
 
 module.exports = {

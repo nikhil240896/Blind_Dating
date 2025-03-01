@@ -15,9 +15,8 @@ const { isValid } = require("../../../../../middleware/validator.middleware");
 //   });
 //   const existingHobbies = await Hobbies.findOne({ userId: user._id });
 //   if (existingHobbies) {
-//     // throw new Error(msg.ALREADY_SUBMITTED);
 //     return{
-//       message: msg.ALREADY_SUBMITTED,
+//       message: "You have already submitted your data",
 //       data:newUserInterest,
 //     }
 //   }
@@ -35,7 +34,7 @@ const submitHobbies = async (body, user) => {
   console.log("Received body:", body);
 
   if (!isValid(body)) {
-    throw new Error(msg.INVALID_DATA);
+    return { messsage : "Please submit Your data"};
   }
 
   // Ensure hobbies, Movies, and Music are stored as arrays
@@ -48,17 +47,13 @@ const submitHobbies = async (body, user) => {
   };
 
   if(!formattedBody.hobbies || formattedBody.hobbies.length === 0) {
-    return{
-      message:"all field are required"
-    }
+    return { message:"Hobby is required"}
   }
 
   const existingHobbies = await Hobbies.findOne({ userId: user._id });
+  
   if (existingHobbies) {
-    return {
-      message: msg.ALREADY_SUBMITTED,
-      data: existingHobbies,
-    };
+    return { message: "You have already submitted your data" };
   }
 
   const newUserInterest = new Hobbies(formattedBody);
@@ -73,9 +68,7 @@ const submitHobbies = async (body, user) => {
 
   return {
     success: true,
-    message: true,
-    // message: msg.INTEREST_SUBMITTED_SUCCESSFULLY,
-    // data: newUserInterest,
+    message: "User interest data submitted successfully",
   };
 };
 
@@ -84,17 +77,15 @@ module.exports = { submitHobbies };
 
 
 
-const getHobbies = async (userId) => {
-  if (!userId) {
-    throw new Error("User not authenticated");
-  }
-  const userInterestData = await Hobbies.findOne({ userId }).select(
+const getHobbies = async (user) => {
+  // if (!userId) {
+  //   throw new Error("User not authenticated");
+  // }
+  const userInterestData = await Hobbies.findOne({ userId : user._id }).select(
     "hobbies Movies Music Cuisine _id"
   );
   if (!userInterestData) {
-    const error = new Error("User interest data not found");
-    error.status = 404;
-    throw error;
+    return { message: "User hobbies not found" };
   }
   const { hobbies, Movies, Music, Cuisine, _id } = userInterestData;
   return {
@@ -103,32 +94,35 @@ const getHobbies = async (userId) => {
   };
 };
 
-const updateHobbies = async (userId, body) => {
+const updateHobbies = async (user, body) => {
   // Validate if the provided data is correct
-  if (!isValid(body)) {
-    throw new Error(msg.INVALID_DATA);
-  }
+  // if (!isValid(body)) {
+  //   throw new Error(msg.INVALID_DATA);
+  // }
 
   // Find the existing user interest data
-  const userInterestData = await Hobbies.findOne({ userId });
+  const userInterestData = await Hobbies.findOne({ userId : user._id });
 
   if (!userInterestData) {
     throw new Error("User interest data not found");
   }
 
   // Update the user interest data with the provided body
-  userInterestData.Hobbies = body.Hobbies || userInterestData.Hobbies;
+  userInterestData.hobbies = body.Hobbies || userInterestData.hobbies;
   userInterestData.Movies = body.Movies || userInterestData.Movies;
   userInterestData.Music = body.Music || userInterestData.Music;
   userInterestData.Cuisine = body.Cuisine || userInterestData.Cuisine;
 
+  const findUser = await User.findOne({ _id: user._id });
+  findUser.hobbies = body.hobbies;
+
   // Save the updated user interest data
   await userInterestData.save();
+  await findUser.save();
 
   return {
     success: true,
-    message: true,
-    message: msg.INTEREST_UPDATED_SUCCESSFULLY,
+    message: "You have successfully updated your data",
     data: userInterestData,
   };
 };

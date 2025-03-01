@@ -18,7 +18,7 @@ const submitUserInterest = async (body, user) => {
   const existingHobbies = await userInterest.findOne({ userId: user._id });
   if (existingHobbies) {
     return{
-      message: msg.ALREADY_SUBMITTED,
+      message: "You have already submitted your data",
       data: existingHobbies,
     }
   }
@@ -46,9 +46,7 @@ const submitUserInterest = async (body, user) => {
 
 
 const getUserInterest = async (user) => {
-  if (!user._id) {
-    throw new Error("User not authenticated");
-  }
+  
   const userInterestData = await userInterest.findOne({ userId: user._id });
     
   if (!userInterestData) {
@@ -62,12 +60,11 @@ const getUserInterest = async (user) => {
 };
 
 const updateUserInterest = async (user, body) => {
-  // Validate if the provided data is correct
-  if (!isValid(body)) {
+
+  if (Object.keys(body).length === 0) {
     return { messsage : "Please submit Your data"};
   }
 
-  // Find the existing user interest data
   const userInterestData = await userInterest.findOne({ userId : user._id });
 
   if (!userInterestData) {
@@ -81,6 +78,7 @@ const updateUserInterest = async (user, body) => {
   userInterestData.Budget = body.Budget || userInterestData.Budget;
 
   const findUser = await User.findById(user._id);
+
   if (!findUser) {
     return { message : "User not found"};
   }

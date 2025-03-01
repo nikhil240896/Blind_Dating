@@ -2,77 +2,134 @@ const axios = require("axios");
 
 const API_KEY = "f5b5c583d4a3f000ae3a623e8eed1ef892d8210c34dd8b41";
 const API_TOKEN = "83a415017b3f1f6ff4b913486939c42e8dfdd33819d627c4";
-//const API_URL = "https://api.exotel.com/v2/accounts/Exotel/messages" + "whatsapp/send";
-
-const ACCOUNT_SID = 'your_account_sid'; // Replace with your Exotel account SID
-const EXOTEL_URL = `https://api.exotel.com/v1/Accounts/${ACCOUNT_SID}/WhatsApp/send.json`; // Confirm this endpoint
-
-const from = "9886002026";
+const EXOTEL_SID = "plannit1"
+const EXOTEL_SUBDOMAIN = "api.exotel.com"
+const FROM_NUMBER = "whatsapp:+919886002026"; // whatsapp:+919886002026
 
 
-// Function to send WhatsApp message
-async function sendWhatsAppMessage(to, message) {
-    try {
-        const response = await axios.post(
-            EXOTEL_URL,
-            {
-                From: 'your_exotel_virtual_number', // Replace with your Exotel virtual number
-                To: to,
-                Body: message,
-                Channel: 'whatsapp', // Confirm this parameter in Exotel's API docs
-            },
-            {
-                auth: {
-                    username: apiKey,
-                    password: apiToken,
-                },
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-            }
-        );
+// const sendWhatsAppMessage = async (recipients, message) => {
+//     const apiUrl = `https://${EXOTEL_SUBDOMAIN}/v2/accounts/${EXOTEL_SID}/messages`;
 
-        console.log('Message sent successfully:', response.data);
-    } catch (error) {
-        console.error('Error sending message:', error.response ? error.response.data : error.message);
-    }
-}
+//     const auth = {
+//         username: API_KEY,
+//         password: API_TOKEN,
+//     };
 
-// Example usage
-const toNumber = '917834913016'; // Replace with the recipient's phone number in international format
-const message = 'Hello, this is a test message from Exotel WhatsApp API!';
+//     const messages = recipients.map((number) => ({
+//         from: `whatsapp:${from}`, // Your Exotel WhatsApp number
+//         to: `whatsapp:${number}`,
+//         content: {
+//             recipient_type: "individual",
+//             type: "text",
+//             text: {
+//                 preview_url: false,
+//                 body: message,
+//             },
+//         },
+//     }));
 
-//sendWhatsAppMessage(toNumber, message);
-
-
-// chatgpt
-
-// const sendWhatsAppMessage = async (to, message) => {
+//     const data = {
+//         custom_data: "bulk_message",
+//         whatsapp: { messages },
+//     };
 
 //     try {
-//         const response = await axios.post(
-//             API_URL,
-//             {
-//                 to: to,
-//                 message: message
-//             },
-//             {
-//                 headers: {
-//                     "Content-Type": "application/json",
-//                     "Authorization": `Bearer ${API_TOKEN}`
-//                 }
-//             }
-//         );
-
-//         console.log("Message sent:", response.data);
+//         const response = await axios.post(apiUrl, data, { auth });
+//         console.log("Message sent successfully:", response.data);
 //     } catch (error) {
-//         console.error("Error sending message:", error.response ? error.response.data : error.message);
+//         console.error("Error sending message:", error.response?.data || error.message);
 //     }
 // };
 
-// Example usage:
 
 
 
+// const sendWhatsAppMessage = async (recipients, message) => {
+//     const apiUrl = `https://${EXOTEL_SUBDOMAIN}/v2/accounts/${EXOTEL_SID}/messages`;
+  
+//     // Use Base64 authentication header
+//     const authHeader = `Basic ${Buffer.from(`${API_KEY}:${API_TOKEN}`).toString("base64")}`;
+  
+//     // Construct messages
+//     const messages = recipients.map((number) => ({
+//       from: FROM_NUMBER,
+//       to: `whatsapp:${number}`,
+//       content: {
+//         recipient_type: "individual",
+//         type: "text",
+//         text: {
+//           preview_url: false,
+//           body: message,
+//         },
+//       },
+//     }));
+  
+//     const data = {
+//       custom_data: "bulk_message",
+//       whatsapp: { messages },
+//     };
+  
+//     console.log("Payload being sent:", JSON.stringify(data, null, 2)); // Debugging
+  
+//     try {
+//       const response = await axios.post(apiUrl, data, {
+//         headers: {
+//           Authorization: authHeader,
+//           "Content-Type": "application/json",
+//         },
+//       });
+//       console.log("✅ Message sent successfully:", response.data);
+//     } catch (error) {
+//       console.error("❌ Error sending message:", error.response?.data || error.message);
+//     }
+//   };
+  
 
-//sendWhatsAppMessage("917834913016", "Hello from WhatsApp API!");
+const sendWhatsAppMessage = async (recipient, message) => {
+    const apiUrl = `https://${EXOTEL_SUBDOMAIN}/v2/accounts/${EXOTEL_SID}/messages`;
+  
+    const authHeader = `Basic ${Buffer.from(`${API_KEY}:${API_TOKEN}`).toString("base64")}`;
+  
+    const data = {
+      custom_data: "single_message", // bulk_message
+      whatsapp: {
+        messages: [
+          {
+            from: FROM_NUMBER,
+            to: `whatsapp:${recipient}`,
+            content: {
+              recipient_type: "individual",
+              type: "text",
+              text: {
+                preview_url: false,
+                body: message,
+              },
+            },
+          },
+        ],
+      },
+    };
+  
+    console.log(`📨 Sending message to ${recipient}:`, JSON.stringify(data, null, 2));
+  
+    try {
+      const response = await axios.post(apiUrl, data, {
+        headers: {
+          Authorization: authHeader,
+          "Content-Type": "application/json",
+        },
+      });
+      console.log(`✅ Message sent to ${recipient}:`, response.data);
+    } catch (error) {
+      console.error(`❌ Error sending message to ${recipient}:`);
+      console.error(JSON.stringify(error.response?.data, null, 2) || error.message);
+    }
+  };
+  
+  // Send messages one by one
+  const recipients = ["+917834913016", "+916392635494"];
+  recipients.forEach((number) => sendWhatsAppMessage(number, "Hello! This is a test message from Exotel."));
+  
+
+// const recipients = ["+917834913016", "+916392635494"]; // Replace with real numbers
+// sendWhatsAppMessage(recipients, "Hello! This is a test message from Exotel.");
