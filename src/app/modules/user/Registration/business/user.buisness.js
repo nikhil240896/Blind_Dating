@@ -342,53 +342,93 @@ const userNameCheck = async (body) => {
   };
 };
 
+// const resetPassword = async (body) => {
+//   const { userId, password } = body;
+
+//   if (!isValid(userId)) throw "userId is required";
+//   if (!isValid(password)) throw "password is required";
+
+//   let check = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
+
+//   if (!check.test(password)) {
+//     throw "Password must be at least 6 characters long, include one letter, one number, and one special character.";
+//   }
+
+//   const foundUser = await User.findOne({
+//     $or: [{ phone: userId }, { userName: userId }],
+//     isDeleted: false,
+//   });
+
+//   if (!foundUser) throw msg.userNotFound;
+
+//   let OTP = Math.floor(1000 + Math.random() * 999).toString();
+//   let ciphertext = CryptoJS.AES.encrypt(
+//     OTP,
+//     process.env.crypto_secret_key
+//   ).toString();
+
+//   foundUser.resetPassword = CryptoJS.AES.encrypt(
+//     password,
+//     process.env.crypto_secret_key
+//   ).toString();
+
+//   let phoneNumber = `+${foundUser.countryCode}${foundUser.phone}`;
+//   console.log(phoneNumber);
+//   let abc = sendSmsFromTwilio(
+//     phoneNumber,
+//     `Please enter this OTP ${OTP} . This code is valid for 10 minutes`,
+//     OTP
+//   );
+//   console.log(abc, "===============");
+//   let newDate = new Date();
+//   foundUser.otp = ciphertext;
+//   foundUser.otpDate = newDate;
+//   await foundUser.save();
+
+//   return {
+//     msg: msg.success,
+//   };
+// };
+
 const resetPassword = async (body) => {
-  const { userId, password } = body;
+  const { userName, newPassword, confirmPassword } = body;
 
-  if (!isValid(userId)) throw "userId is required";
-  if (!isValid(password)) throw "password is required";
+  if (!isValid(userName)) return { message: "Username is required", success: false };
+  if (!isValid(newPassword)) return { message: "New password is required", success: false };
+  if (!isValid(confirmPassword)) return { message: "Confirm password is required", success: false };
+  if (newPassword !== confirmPassword) return { message: "Passwords do not match", success: false };
 
-  let check = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
-
-  if (!check.test(password)) {
-    throw "Password must be at least 6 characters long, include one letter, one number, and one special character.";
+  // Password validation: At least 6 characters, one letter, one number, one special character
+  let passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
+  if (!passwordRegex.test(newPassword)) {
+    return { 
+      message: "Password must be at least 6 characters long, include one letter, one number, and one special character.", 
+      success: false 
+    };
   }
 
+  // Find user by username (or phone)
   const foundUser = await User.findOne({
-    $or: [{ phone: userId }, { userName: userId }],
+    $or: [{ phone: userName }, { userName: userName }],
     isDeleted: false,
   });
 
-  if (!foundUser) throw msg.userNotFound;
+  if (!foundUser) return { message: "User not found", success: false };
 
-  let OTP = Math.floor(1000 + Math.random() * 999).toString();
-  let ciphertext = CryptoJS.AES.encrypt(
-    OTP,
+  // Encrypt the new password
+  foundUser.password = CryptoJS.AES.encrypt(
+    newPassword,
     process.env.crypto_secret_key
   ).toString();
 
-  foundUser.resetPassword = CryptoJS.AES.encrypt(
-    password,
-    process.env.crypto_secret_key
-  ).toString();
-
-  let phoneNumber = `+${foundUser.countryCode}${foundUser.phone}`;
-  console.log(phoneNumber);
-  let abc = sendSmsFromTwilio(
-    phoneNumber,
-    `Please enter this OTP ${OTP} . This code is valid for 10 minutes`,
-    OTP
-  );
-  console.log(abc, "===============");
-  let newDate = new Date();
-  foundUser.otp = ciphertext;
-  foundUser.otpDate = newDate;
   await foundUser.save();
 
   return {
-    msg: msg.success,
+    message: "Password reset successfully",
+    success: true,
   };
 };
+
 
 const verifyResetOtp = async (body) => {
   const { userId, otp, fcmToken } = body;
