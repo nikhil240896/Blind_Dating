@@ -87,6 +87,8 @@ routes.map((route) => {
 cron.schedule("0 0 * * 3",
   async () => {
     try {
+      console.log("Running createGroups cron job at", new Date().toLocaleString());
+      console.log("Running createGroups cron job at 12 : 00 am");
       await createGroups();
     } catch (error) {
       console.error("Error executing assign function:", error);

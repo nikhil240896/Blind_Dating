@@ -227,7 +227,7 @@ const sendOTP = async (body) => {
     return { message: "Password must be at least 6 characters long, include one letter, one number, and one special character." };
   }
 
-  if (!validator.isMobilePhone(phone)) return { message: msg.invalidPhone };
+  if (phone.length != 10) return { message: msg.invalidPhone };
 
   if (!isValid(userName)) return { message: "userName is required" };
 
@@ -236,7 +236,7 @@ const sendOTP = async (body) => {
     isVerified: true,
   });
 
-  if (foundUser) return { msg: msg.duplicateEmailOrPhone };
+  if (foundUser) return { message: msg.duplicateEmailOrPhone };
 
   if (roleId == 1) body.role = "admin";
 
@@ -269,7 +269,7 @@ const sendOTP = async (body) => {
   );
 
   return {
-    msg: msg.success,
+    message: msg.success,
   };
 };
 
@@ -315,7 +315,7 @@ const verifyOTP = async (body) => {
 const login = async (body) => {
   const { userName, password, fcmToken, roleId } = body;
 
-  if (!isValid(userName)) return { message: "userName is required" };
+  if (!isValid(userName)) return { message: msg.invalidUserName };
   if (!isValid(password)) return { message: "password is required" };
 
   let foundUser = await User.findOne({
@@ -332,9 +332,9 @@ const login = async (body) => {
 
   if (roleId === 1) foundUser.role = "admin"
 
-  //const originalText = bytes.toString(CryptoJS.enc.Utf8);
+  const originalText = bytes.toString(CryptoJS.enc.Utf8);
 
-  const originalText = password;
+  //const originalText = password;
 
   if (originalText == password) {
     foundUser.userFcmToken = fcmToken;

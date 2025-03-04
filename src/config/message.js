@@ -9,6 +9,7 @@ const msg = {
   incorrectOTP: "Incorrect Otp",
   duplicateEmail: "Email already exists",
   duplicateEmailOrPhone: "User already exists",
+  invalidUserName:"Inavlid username",
   invalidEmail: "Email address is invalid",
   invalidPhone: "Phone number is invalid",
   NotExist: "Do not exist",

@@ -14,6 +14,7 @@ const get_groups_with_restaurant_for_admin = require("./src/app/modules/admin/re
 const restaurant_notification_route = require("./src/app/modules/admin/restaurant/notification/routes/notification.routes");
 const user_send_request_route = require("./src/app/modules/user/requestUser/routes/requestuser.routes");
 const user_chat_route = require("./src/app/modules/user/message/routes/message.route");
+const get_all_users_route = require("./src/app/modules/admin/restaurant/getAllUsers/routes/getAllUsers.routes");
 
 module.exports = [
     {
@@ -79,5 +80,9 @@ module.exports = [
     {
         path:'/api/user/chat',
         handler: user_chat_route, 
+    },
+    {
+        path:'/api/admin/users',
+        handler: get_all_users_route, 
     },
 ];

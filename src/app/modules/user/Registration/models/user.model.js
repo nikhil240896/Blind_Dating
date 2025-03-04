@@ -38,6 +38,7 @@ const UserSchema = new mongoose.Schema(
     roleId: { type: Number, default: 0 }, // 0 for user , 1 for admin
     role: { type: String, enum: ["user", "admin"], default: "user", trim: true },
     isDeleted: { type: Boolean, default: false },
+    blocked: { type: Boolean, default: false },
     userFcmToken: { type: String }, // required : true
 
     // Geo-location fields
