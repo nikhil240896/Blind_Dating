@@ -6,7 +6,7 @@ const blogController = {
   createPost: async (req, res) => {
     try {
       console.log('Request body:', req.body);  // Log the request body
-      const { title, content, image } = req.body;
+      const { title, aboutAuthor,content, image } = req.body;
 
       console.log('Image data:', image);  // Log the image data
       console.log('Image type:', typeof image);  // Log the type of image data
@@ -17,6 +17,7 @@ const blogController = {
 
       const blogPost = new BlogPost({
         title,
+        aboutAuthor,
         content,
         author: req.user._id,
         image: imageUrl,
@@ -81,7 +82,7 @@ const blogController = {
   // Update a blog post
   updatePost: async (req, res) => {
     try {
-      const { title, content, image } = req.body;
+      const { title, aboutAuthor, content, image } = req.body;
       console.log('Request body:', req.body);
 
 
@@ -92,6 +93,7 @@ const blogController = {
       }
 
       post.title = title || post.title;
+      post.aboutAuthor = aboutAuthor || post.aboutAuthor;
       post.content = content || post.content;
       post.image = image || post.image;
 

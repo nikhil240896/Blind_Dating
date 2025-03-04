@@ -19,6 +19,8 @@ const UserSchema = new mongoose.Schema(
     homeTown: { type: String },
     spokenLanguage: [{ type: String }],
     language: { type: String, trim: true },
+
+    online: { type: Boolean, default: false },
     
     yourAge: { type: String, trim: true },
     State: { type: String },

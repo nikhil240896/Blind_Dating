@@ -15,13 +15,11 @@ const createLoginId = async (Body, user) => {
   const { restaurantName, managerNumber, contactName, backupNumber, budgetRange, location, gstNumber, username, password, state, city, area, locality, street } = Body;
 
   if (!restaurantName || !location || !gstNumber || !username || !password) {
-    throw new Error(
-      "All fields are required (restaurantName, location, gstNumber, username, password)."
-    );
+    return { message : "All fields are required (restaurantName, location, gstNumber, username, password)."};
   }
 
   if (!location.type || location.type !== "Point" || !Array.isArray(location.coordinates) || location.coordinates.length !== 2) {
-    throw new Error("Invalid location format. Location should be in the format { type: 'Point', coordinates: [longitude, latitude] }.");
+    return { message : "Invalid location format. Location should be in the format { type: 'Point', coordinates: [longitude, latitude] }."};
   }
 
 
@@ -29,7 +27,7 @@ const createLoginId = async (Body, user) => {
     GSTnumber: gstNumber,
   });
   if (existingRestaurant) {
-    throw new Error("A restaurant with this GSTnumber already exists.");
+    return { message : "A restaurant with this GSTnumber already exists." };
   }
 
   // const salt = await bcrypt.genSalt(10);
@@ -68,19 +66,19 @@ const loginRestaurant = async (body) => {
   const { username, password } = body;
 
   if (!username || !password) {
-    throw new Error("Both username and password are required.");
+    return { message : "Both username and password are required." };
   }
 
   const restaurant = await admin_Restaurant.findOne({ username: username });
 
   if (!restaurant) {
-    throw new Error("Invalid username or password.");
+    return { message : "No restaurant found with this username." };
   }
 
   // const verifyPassword = await bcrypt.compare(password, restaurant.password);
 
   // if (!verifyPassword) {
-  //   throw new Error("Invalid username or password.");
+  //   return { message : "Invalid username or password." };
   // }
 
   if(restaurant.password !== password) {
@@ -96,7 +94,7 @@ const loginRestaurant = async (body) => {
 const getRestaurantName = async (user) => {
   const restaurants = await admin_Restaurant.find({ isDelete : false });
   if (!restaurants || restaurants.length === 0) {
-    throw new Error("No restaurants found.");
+    return { message : "No restaurants found." }
   }
 
   return restaurants;
@@ -109,7 +107,7 @@ const updateRestaurantName = async (user, body, params) => {
   const restaurant = await admin_Restaurant.findById(params.id);
 
   if (!restaurant) {
-    throw new Error("Restaurant not found for this user.");
+    return { message : "Restaurant not found for this user." }
   }
 
   if (restaurantName) restaurant.Name = restaurantName;

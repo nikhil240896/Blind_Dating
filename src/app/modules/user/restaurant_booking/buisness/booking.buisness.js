@@ -48,24 +48,26 @@ const createBooking = async (user) => {
   } catch (error) {
     return { success: false, message: "Something went wrong" };
   }
+} 
+
+const getYourBooking = async (user) => {
+  try {
+    const userId = user._id;
+
+    const bookings = await Booking.find({ userId : userId._id}).sort({ createdAt: -1 });
+
+    if (!bookings || bookings.length === 0) {
+      return { message: "No booking found" }; 
+    }
+
+    return {
+      success: msg.success,
+      data: bookings,
+    };
+  } catch (error) {
+    return { success: false, message: "Something went wrong" };
+  }
 }
-
-// const getAllBookingsWithGroupMemebers = async (user) => {
-//   try {
-//     const userId = user._id;
-
-//     const groups = await Group.find({ users: { $in: [userId] } }).populate('users', 'userName firstName lastName occupation gender hobbies').sort({ createdAt : -1});
-
-//     if (!groups || groups.length === 0) throw new Error('No booking group found');
-
-//     return {
-//       success: msg.success,
-//       groups: groups,
-//     };
-//   } catch (error) {
-//     return { success: false, message: "Something went wrong" };
-//   }
-// }
 
 const getAllBookingsWithGroupMemebers = async (user) => {
   try {

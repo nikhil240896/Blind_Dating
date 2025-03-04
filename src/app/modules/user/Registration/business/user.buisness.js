@@ -1,3 +1,4 @@
+const { Country, State, City } = require('country-state-city');
 const { msg } = require("../../../../../config/message");
 const { generateAuthToken } = require("../../../../util/generate.token");
 const { isValid } = require("../../../../middleware/validator.middleware");
@@ -11,6 +12,8 @@ const csv = require("csv-parser");
 const fs = require("fs");
 
 let validator = require("validator");
+
+
 
 // const uploadDataFromCsv = async (files) => {
 
@@ -191,27 +194,49 @@ const uploadDataFromCsv = async (files) => {
 
 
 
+const getCountries = async () => {
+
+  const countries = Country.getAllCountries({});
+  return { success: true, msg: 'Countries Data', data: countries };
+
+}
+const getState = async (query) => {
+
+  const { countryCode } = query;
+  const states = State.getStatesOfCountry(countryCode);
+  return { success: true, msg: 'Sate Data', data: states };
+
+}
+const getCity = async (query) => {
+
+  const { countryCode, stateCode } = query;
+  const cities = City.getCitiesOfState(countryCode, stateCode);
+  return { success: true, msg: 'Sate Data', data: cities };
+
+}
+
+
 
 const sendOTP = async (body) => {
+
   let { phone, countryCode = 91, password, userName, roleId = 0 } = body;
 
   let check = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
 
   if (!check.test(password)) {
-    throw "Password must be at least 6 characters long, include one letter, one number, and one special character.";
+    return { message: "Password must be at least 6 characters long, include one letter, one number, and one special character." };
   }
 
-  if (!validator.isMobilePhone(phone)) throw msg.invalidPhone;
+  if (!validator.isMobilePhone(phone)) return { message: msg.invalidPhone };
 
-  // userName = userName || null;
-  if (!isValid(userName)) throw "userName is required";
+  if (!isValid(userName)) return { message: "userName is required" };
 
   const foundUser = await User.findOne({
     $or: [{ phone: phone }, { userName: userName }],
     isVerified: true,
   });
 
-  if (foundUser) throw msg.duplicateEmailOrPhone;
+  if (foundUser) return { msg: msg.duplicateEmailOrPhone };
 
   if (roleId == 1) body.role = "admin";
 
@@ -232,7 +257,7 @@ const sendOTP = async (body) => {
     `Please enter this OTP ${OTP} . This code is valid for 10 minutes`,
     OTP
   );
-  // console.log(abc, "===============");
+
   let newDate = new Date();
   body.otp = ciphertext;
   body.otpDate = newDate;
@@ -251,20 +276,19 @@ const sendOTP = async (body) => {
 const verifyOTP = async (body) => {
   const { phone, otp, fcmToken } = body;
 
-  if (!isValid(phone)) throw "phone is required";
-  if (!isValid(otp)) throw "Please provide otp";
+  if (!isValid(phone)) return { message: "phone is required" };
+  if (!isValid(otp)) return { message: "Please provide otp" };
 
   let foundUser = await User.findOne({ phone: phone, isDeleted: false });
-  if (!foundUser) throw msg.userNotFound;
+  if (!foundUser) return { message: msg.userNotFound };
 
   let date1 = foundUser.otpDate;
   let date1Time = date1.getTime();
   let date2 = new Date();
   let date2Time = date2.getTime();
   let minutes = (date2Time - date1Time) / (1000 * 60);
-  if (minutes > 10) {
-    throw msg.expireOtp;
-  }
+
+  if (minutes > 10) return { message: msg.expireOtp };
 
   const bytes = CryptoJS.AES.decrypt(
     foundUser.otp,
@@ -284,22 +308,22 @@ const verifyOTP = async (body) => {
       _id: foundUser._id,
     };
   } else {
-    throw msg.incorrectOTP;
+    return { message: msg.incorrectOTP };
   }
 };
 
 const login = async (body) => {
   const { userName, password, fcmToken, roleId } = body;
 
-  if (!isValid(userName)) throw "userName is required";
-  if (!isValid(password)) throw "password is required";
+  if (!isValid(userName)) return { message: "userName is required" };
+  if (!isValid(password)) return { message: "password is required" };
 
   let foundUser = await User.findOne({
     $or: [{ userName: userName }, { phone: userName }],
     isDeleted: false,
     isVerified: true,
   });
-  if (!foundUser) throw msg.userNotFound;
+  if (!foundUser) return { message: msg.userNotFound };
 
   const bytes = CryptoJS.AES.decrypt(
     foundUser.password,
@@ -311,10 +335,11 @@ const login = async (body) => {
   //const originalText = bytes.toString(CryptoJS.enc.Utf8);
 
   const originalText = password;
-  console.log(originalText, "================================")
+
   if (originalText == password) {
     foundUser.userFcmToken = fcmToken;
     await foundUser.save();
+
     return {
       message: "ok",
       role: foundUser.role,
@@ -322,21 +347,24 @@ const login = async (body) => {
       token: await generateAuthToken(foundUser),
       _id: foundUser._id,
     };
+
   } else {
-    throw msg.invalidPassword;
+    return { message: msg.invalidPassword }
   }
 };
 
 const userNameCheck = async (body) => {
   const { userName } = body;
 
-  if (!isValid(userName)) throw "userName is required";
+  if (!isValid(userName)) return { message: "userName is required" };
 
   let foundUser = await User.findOne({
     userName: userName,
     isVerified: true,
   });
-  if (foundUser) throw msg.duplicateUserName;
+
+  if (foundUser) return { message: "Username already exists." };
+
   return {
     msg: msg.success,
   };
@@ -345,13 +373,13 @@ const userNameCheck = async (body) => {
 const resetPassword = async (body) => {
   const { userId, password } = body;
 
-  if (!isValid(userId)) throw "userId is required";
-  if (!isValid(password)) throw "password is required";
+  if (!isValid(userId)) return { message: "phone or username is required" };
+  if (!isValid(password)) return { message: "password is required" };
 
   let check = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
 
   if (!check.test(password)) {
-    throw "Password must be at least 6 characters long, include one letter, one number, and one special character.";
+    return { message: "Password must be at least 6 characters long, include one letter, one number, and one special character." };
   }
 
   const foundUser = await User.findOne({
@@ -359,7 +387,7 @@ const resetPassword = async (body) => {
     isDeleted: false,
   });
 
-  if (!foundUser) throw msg.userNotFound;
+  if (!foundUser) return { message: msg.userNotFound };
 
   let OTP = Math.floor(1000 + Math.random() * 999).toString();
   let ciphertext = CryptoJS.AES.encrypt(
@@ -379,7 +407,7 @@ const resetPassword = async (body) => {
     `Please enter this OTP ${OTP} . This code is valid for 10 minutes`,
     OTP
   );
-  console.log(abc, "===============");
+
   let newDate = new Date();
   foundUser.otp = ciphertext;
   foundUser.otpDate = newDate;
@@ -393,23 +421,22 @@ const resetPassword = async (body) => {
 const verifyResetOtp = async (body) => {
   const { userId, otp, fcmToken } = body;
 
-  if (!isValid(userId)) throw "userId is required";
-  if (!isValid(otp)) throw "Please provide otp";
+  if (!isValid(userId)) return { message: "userId is required" };
+  if (!isValid(otp)) return { message: "Please provide otp" };
 
   const foundUser = await User.findOne({
     $or: [{ phone: userId }, { userName: userId }],
     isDeleted: false,
   });
-  if (!foundUser) throw msg.userNotFound;
+  if (!foundUser) return { message: msg.userNotFound };
 
   let date1 = foundUser.otpDate;
   let date1Time = date1.getTime();
   let date2 = new Date();
   let date2Time = date2.getTime();
   let minutes = (date2Time - date1Time) / (1000 * 60);
-  if (minutes > 10) {
-    throw msg.expireOtp;
-  }
+
+  if (minutes > 10) return { message: msg.expireOtp };
 
   const bytes = CryptoJS.AES.decrypt(
     foundUser.otp,
@@ -430,26 +457,31 @@ const verifyResetOtp = async (body) => {
       _id: foundUser._id,
     };
   } else {
-    throw msg.incorrectOTP;
+    return { message: msg.incorrectOTP };
   }
 };
 
 const userProfile = async (user) => {
+
   let userProfile = await User.findById(user._id);
+
   return {
     msg: msg.success,
     data: userProfile,
   };
+
 };
 
 const updateUserProfile = async (user, body) => {
+
   Object.keys(body).forEach((key) => {
     if (!isValid(body[key])) {
       delete body[key];
     }
   });
 
-  user = await User.findByIdAndUpdate(user._id, body, { new: true });
+  await User.findByIdAndUpdate(user._id, body, { new: true });
+
   return {
     msg: msg.success,
   };
@@ -472,6 +504,9 @@ const calculateTimeStamp = async () => {
 };
 
 module.exports = {
+  getCountries,
+  getState,
+  getCity,
   uploadDataFromCsv,
   sendOTP,
   verifyOTP,

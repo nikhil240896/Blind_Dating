@@ -3,7 +3,6 @@ const { admin_Restaurant } = require("../modules/admin/restaurant/login_restaura
 const { msg } = require("../../config/message");
 const { errorHandler } = require("../helpers/errorHandling.helper");
 const jwt = require("jsonwebtoken");
-const mongoose = require("mongoose");
 const secret = process.env.secret_token;
 
 //User authentication

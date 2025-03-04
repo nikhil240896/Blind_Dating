@@ -28,7 +28,7 @@ const validateRequiredFields = (body) => {
     "lng",
   ];
   requiredFields.forEach((field) => {
-    if (!isValid(body[field])) throw `${field} is required`;
+    if (!isValid(body[field])) return { message  : `${field} is required` }; // throw
   });
 };
 
@@ -53,7 +53,7 @@ const fillInformations = async (body) => {
   } = body;
 
   if (isNaN(yourAge) || yourAge < 18) {
-    throw "age is less than 18";
+    return "age is less than 18";
   }
 
   const location = {
@@ -83,7 +83,12 @@ const submitUserData = async (user, body) => {
 
   const existingUser = user;
 
+  if (existingUser && existingUser.firstName) {
+    return { message : "You have already submitted your data."};
+  }
+
   if (existingUser) {
+
     existingUser.firstName = userInfo.firstName;
     existingUser.lastName = userInfo.lastName;
     existingUser.language = userInfo.language;
@@ -95,8 +100,9 @@ const submitUserData = async (user, body) => {
     existingUser.gender = userInfo.gender;
     existingUser.spokenLanguage = userInfo.spokenLanguage;
     existingUser.location = userInfo.location;
-    existingUser.hobbies=userInfo.hobbies;
-    existingUser.email=userInfo.email;
+    existingUser.hobbies = userInfo.hobbies;
+    existingUser.email = userInfo.email;
+
     if (body.lat && body.lng) {
       existingUser.location = {
         type: "Point",
@@ -108,6 +114,7 @@ const submitUserData = async (user, body) => {
     return {
       msg: msg.success,
     };
+
   } else {
     const newUser = new User({
       firstName: userInfo.firstName,

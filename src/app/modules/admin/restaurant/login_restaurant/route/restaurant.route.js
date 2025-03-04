@@ -28,7 +28,7 @@ const {
 router.post("/createLoginId", adminAuthenticate, wrapAsync(createLoginId));
 router.post('/loginRestaurant', wrapAsync(loginRestaurant)); // restaurantAuthenticate
 router.get("/getRestaurantName", adminAuthenticate, wrapAsync(getRestaurantName));
-router.patch("/updateRestaurantName/:id", adminAuthenticate, wrapAsync(updateRestaurantName));
+router.put("/updateRestaurantName/:id", adminAuthenticate, wrapAsync(updateRestaurantName));
 router.delete("/deleteRestaurant/:id", adminAuthenticate, wrapAsync(deleteRestaurant));
 router.get("/getPendingBookings", restaurantAuthenticate, wrapAsync(getPendingBookings));
 router.get("/getAcceptedBookings", restaurantAuthenticate, wrapAsync(getAcceptedBookings));

@@ -5,7 +5,7 @@ const {
     userAuthenticate,
     creatorAuthenticate,
     authuthenticate,
-}=require("../../../../../middleware/jwt.middleware");
+} = require("../../../../../middleware/jwt.middleware");
 
 const{
     submitUserInterest,

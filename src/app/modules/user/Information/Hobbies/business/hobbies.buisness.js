@@ -31,7 +31,6 @@ const { isValid } = require("../../../../../middleware/validator.middleware");
 
 
 const submitHobbies = async (body, user) => {
-  console.log("Received body:", body);
 
   if (!isValid(body)) {
     return { messsage : "Please submit Your data"};
@@ -53,7 +52,7 @@ const submitHobbies = async (body, user) => {
   const existingHobbies = await Hobbies.findOne({ userId: user._id });
   
   if (existingHobbies) {
-    return { message: "You have already submitted your data" };
+    return { message : "User interest data submitted successfully",  data: "You have already submitted your data" };
   }
 
   const newUserInterest = new Hobbies(formattedBody);
@@ -70,42 +69,29 @@ const submitHobbies = async (body, user) => {
     success: true,
     message: "User interest data submitted successfully",
   };
+
 };
-
-module.exports = { submitHobbies };
-
-
 
 
 const getHobbies = async (user) => {
-  // if (!userId) {
-  //   throw new Error("User not authenticated");
-  // }
+  
   const userInterestData = await Hobbies.findOne({ userId : user._id }).select(
     "hobbies Movies Music Cuisine _id"
   );
-  if (!userInterestData) {
-    return { message: "User hobbies not found" };
-  }
-  const { hobbies, Movies, Music, Cuisine, _id } = userInterestData;
+
+  if (!userInterestData) return { message: "User hobbies not found" };
+
   return {
     success: true,
-    data: { hobbies, Movies, Music, Cuisine, _id },
+    data: userInterestData,
   };
 };
 
 const updateHobbies = async (user, body) => {
-  // Validate if the provided data is correct
-  // if (!isValid(body)) {
-  //   throw new Error(msg.INVALID_DATA);
-  // }
-
-  // Find the existing user interest data
+  
   const userInterestData = await Hobbies.findOne({ userId : user._id });
 
-  if (!userInterestData) {
-    throw new Error("User interest data not found");
-  }
+  if (!userInterestData) return { message : "User interest data not found" };
 
   // Update the user interest data with the provided body
   userInterestData.hobbies = body.Hobbies || userInterestData.hobbies;

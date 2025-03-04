@@ -10,6 +10,9 @@ const {
 const fileUploader = require("../../../../middleware/fileUploader");
 
 const {
+  getCountries,
+  getState,
+  getCity,
   uploadDataFromCsv,
   sendOTP,
   verifyOTP,
@@ -22,6 +25,9 @@ const {
   calculateTimeStamp
 } = require("../controllers/user.controller");
 
+router.get("/getCountries", wrapAsync(getCountries));
+router.get("/getState", wrapAsync(getState));
+router.get("/getCity", wrapAsync(getCity));
 
 router.post("/uploadData", fileUploader([{ name: "csvFile", maxCount: 1 }], "csvFile"), wrapAsync(uploadDataFromCsv));
 

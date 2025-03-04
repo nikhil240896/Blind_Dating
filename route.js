@@ -12,6 +12,8 @@ const user_rating_route = require("./src/app/modules/user/ratings/routes/user.ra
 const ungrouped_user_route_for_admin = require("./src/app/modules/admin/restaurant/ungroupedusers/routes/ungroupedusers.routes");
 const get_groups_with_restaurant_for_admin = require("./src/app/modules/admin/restaurant/getAllBookings/routes/getallbookings.route");
 const restaurant_notification_route = require("./src/app/modules/admin/restaurant/notification/routes/notification.routes");
+const user_send_request_route = require("./src/app/modules/user/requestUser/routes/requestuser.routes");
+const user_chat_route = require("./src/app/modules/user/message/routes/message.route");
 
 module.exports = [
     {
@@ -69,5 +71,13 @@ module.exports = [
     {
         path:'/api/restaurantNotification',
         handler: restaurant_notification_route, // get Accept, Reject and Pending Restaurant Bookings For Admin
+    },
+    {
+        path:'/api/user/request',
+        handler: user_send_request_route, 
+    },
+    {
+        path:'/api/user/chat',
+        handler: user_chat_route, 
     },
 ];

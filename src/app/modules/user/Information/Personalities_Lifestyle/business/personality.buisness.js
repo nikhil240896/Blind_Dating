@@ -10,9 +10,7 @@ const submitPersonality = async (body, user) => {
 
   const existingHobbies = await Personality.findOne({ userId: user._id });
 
-  if (existingHobbies) {
-    return { message: "You have already submitted your data" }
-  }
+  if (existingHobbies) return { message: "You have already submitted your data" };
 
   const newUserInterest = new Personality({
     ...body,

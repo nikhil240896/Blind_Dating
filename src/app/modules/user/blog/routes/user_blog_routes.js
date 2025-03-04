@@ -15,8 +15,8 @@ const blogController = require('../controller/user.blog.controller');
 
 //USER
 
-router.get('/getBlog', authuthenticate, blogController.getAllPosts);
-router.get('/getBlog/:id', authuthenticate, blogController.getPost);
+router.get('/getBlog', blogController.getAllPosts); // authuthenticate
+router.get('/getBlog/:id', blogController.getPost);
 
 //ADMIN
 router.post('/submitBlog', adminAuthenticate, blogController.createPost);

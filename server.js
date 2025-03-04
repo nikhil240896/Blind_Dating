@@ -14,7 +14,11 @@ const passport = require("passport");
 const session = require("express-session");
 const app = express();
 app.use(express.json());
+
+const socketHandler = require("./src/socket/socket");
 const server = http.createServer(app);
+socketHandler(server);
+
 const path = require("path");
 
 app.use(cors({
