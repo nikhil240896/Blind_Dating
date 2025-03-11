@@ -6,10 +6,7 @@ const blogController = {
   createPost: async (req, res) => {
     try {
       console.log('Request body:', req.body);  // Log the request body
-      const { title, aboutAuthor,content, image } = req.body;
-
-      console.log('Image data:', image);  // Log the image data
-      console.log('Image type:', typeof image);  // Log the type of image data
+      const { title, aboutAuthor, author, content, image } = req.body;
 
       // Handle image if it's an array
       const imageUrl = Array.isArray(image) ? image[0] : image;
@@ -19,7 +16,7 @@ const blogController = {
         title,
         aboutAuthor,
         content,
-        author: req.user._id,
+        author,
         image: imageUrl,
         publishedAt: new Date()
       });
@@ -45,7 +42,6 @@ const blogController = {
       const limit = parseInt(req.query.limit) || 10;
 
       const posts = await BlogPost.find()
-        .populate('author', 'firstName lastName userName profile')
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit);
@@ -67,8 +63,6 @@ const blogController = {
   getPost: async (req, res) => {
     try {
       const post = await BlogPost.findById(req.params.id)
-        .populate('author', 'firstName lastName userName profile');
-
       if (!post) {
         return res.status(404).json({ error: 'Post not found' });
       }
@@ -82,7 +76,7 @@ const blogController = {
   // Update a blog post
   updatePost: async (req, res) => {
     try {
-      const { title, aboutAuthor, content, image } = req.body;
+      const { title, aboutAuthor,author, content, image } = req.body;
       console.log('Request body:', req.body);
 
 
@@ -94,6 +88,7 @@ const blogController = {
 
       post.title = title || post.title;
       post.aboutAuthor = aboutAuthor || post.aboutAuthor;
+      post.author = author || post.author;
       post.content = content || post.content;
       post.image = image || post.image;
 
@@ -122,7 +117,7 @@ const blogController = {
 
   uploadImage: async (req, res) => {
     try {
-      let files = req.files
+      let files = req.files;
       let image = [];
       for (let i = 0; i < files.images.length; i++) {
         image.push(files.images[i].location);

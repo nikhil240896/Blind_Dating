@@ -7,7 +7,8 @@ const bookingSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   status: { type: String, enum: ['pending', 'accepted', 'declined'], default: 'pending' },
   grouped: { type: Boolean, default: false },
-  bookingDate: { type: Date, required: true, default: Date.now },
+  meetingDate: { type: Date, required: true },
+  meetingConcluded : { type : Boolean, default : false},
   createdAt: { type: Date, default: Date.now }
 });
 

@@ -209,7 +209,7 @@ exports.getMessages = async (user, query) => {
     await Message.updateMany(
         {
             sender: receiverId,
-            recipient: userId,
+            receiver: userId,
             isRead: false, // Only update unread messages
         },
         { isRead: true } // Set isRead to true
@@ -245,3 +245,60 @@ exports.getMessages = async (user, query) => {
     };
 
 };
+
+
+exports.getUnreadMessageSenders = async (user) => {
+    try {
+        const userId = user._id;
+
+        // Find distinct senders who have sent unread messages
+        const senders = await Message.distinct("sender", {
+            receiver: userId,
+            isRead: false,
+        });
+
+        return {
+            success: true,
+            count: senders.length,
+            //senders,
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: error.message,
+        };
+    }
+};
+
+
+// exports.getUnreadMessageSenders = async (user) => {
+//     try {
+//         const userId = user._id;
+
+//         // Find distinct senders who have sent unread messages
+//         const senders = await Message.aggregate([
+//             {
+//                 $match: {
+//                     receiver: new mongoose.Types.ObjectId(userId),
+//                     isRead: false,
+//                 },
+//             },
+//             {
+//                 $group: {
+//                     _id: "$sender",
+//                 },
+//             },
+//         ]);
+
+//         return {
+//             success: true,
+//             count: senders.length,
+//             senders: senders.map(sender => sender._id),
+//         };
+//     } catch (error) {
+//         return {
+//             success: false,
+//             message: error.message,
+//         };
+//     }
+// };

@@ -5,6 +5,7 @@ const { isValid } = require("../../../../middleware/validator.middleware");
 const { sendSmsFromTwilio } = require("../../../../util/springedge");
 
 const { User } = require("../models/user.model");
+const { admin_Restaurant } = require("../../../admin/restaurant/login_restaurant/model/restaurant.model");
 const CryptoJS = require("crypto-js");
 const moment = require("moment-timezone");
 
@@ -12,6 +13,7 @@ const csv = require("csv-parser");
 const fs = require("fs");
 
 let validator = require("validator");
+const { validate } = require('../../blog/models/user.blog.model');
 
 
 
@@ -163,6 +165,10 @@ const uploadDataFromCsv = async (files) => {
                 roleId: 0,
                 role: row.role || "user",
                 isDeleted: row.isDeleted === "true",
+                location: {
+                  type: "Point",
+                  coordinates: [77.6408, 12.9784],
+                },
               },
             },
             upsert: true, // If the user is not found, insert a new one
@@ -193,6 +199,70 @@ const uploadDataFromCsv = async (files) => {
 
 
 
+const uploadRestaurantFromCsv = async (files) => {
+
+  if (!files || !files.csvFile) {
+    throw new Error("No file uploaded");
+  }
+
+  console.log("////////////////////////////////////")
+
+  const filePath = `${files.csvFile[0].destination}/${files.csvFile[0].filename}`;
+
+  const users = [];
+
+
+  fs.createReadStream(filePath)
+    .pipe(csv())
+    .on("data", (row) => {
+      try {
+
+        const randomFourDigit = Math.floor(1000 + Math.random() * 9000);
+
+        const user = {
+          userId: row["User Id"] || "60f3b1b3b3b3b3b3b3b3b3b3",
+          area: row["Area"],
+          restaurantName: row["Name"] || "Koramangala",
+          username: row["Name"] + randomFourDigit || "Koramangala2354",
+          managerNumber: "9999999999",
+          contactName: "Krinshna",
+          backupNumber: "9999999999",
+          password: "123456",
+          roleId: 2,
+          budgetRange: row["Budget Range"] || "₹",
+
+          location: {
+            type: "Point",
+            coordinates: [77.6408, 12.9784],
+          },
+        };
+
+        users.push(user);
+
+      } catch (error) {
+        console.error("Error processing row:", row, error);
+      }
+    })
+    .on("end", async () => {
+      try {
+
+        if (users.length > 0) {
+          await admin_Restaurant.insertMany(users);
+        }
+
+        return {
+          message: msg.success
+        }
+
+      } catch (error) {
+        console.error("Error inserting data:", error);
+      }
+    });
+
+
+}
+
+
 
 const getCountries = async () => {
 
@@ -218,52 +288,34 @@ const getCity = async (query) => {
 
 
 const sendOTP = async (body) => {
-
-  let { phone, countryCode = 91, password, userName, roleId = 0 } = body;
-
-  let check = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
-
-  if (!check.test(password)) {
-    return { message: "Password must be at least 6 characters long, include one letter, one number, and one special character." };
-  }
+  
+  let { phone, countryCode = 91 } = body;
 
   if (phone.length != 10) return { message: msg.invalidPhone };
 
-  if (!isValid(userName)) return { message: "userName is required" };
+  let OTP = Math.floor(1000 + Math.random() * 999).toString();
 
-  const foundUser = await User.findOne({
-    $or: [{ phone: phone }, { userName: userName }],
-    isVerified: true,
-  });
+  // console.log("=======", OTP);
 
-  if (foundUser) return { message: msg.duplicateEmailOrPhone };
-
-  if (roleId == 1) body.role = "admin";
-
-  let OTP = Math.floor(1000 + Math.random() * 999999).toString();
   let ciphertext = CryptoJS.AES.encrypt(
     OTP,
     process.env.crypto_secret_key
   ).toString();
 
-  body.password = CryptoJS.AES.encrypt(
-    password,
-    process.env.crypto_secret_key
-  ).toString();
-
   let phoneNumber = `+${countryCode}${phone}`;
-  let abc = await sendSmsFromTwilio(
+
+  await sendSmsFromTwilio(
     phoneNumber,
     `Please enter this OTP ${OTP} . This code is valid for 10 minutes`,
     OTP
   );
 
-  let newDate = new Date();
   body.otp = ciphertext;
-  body.otpDate = newDate;
+  body.otpDate = new Date();
+
 
   const createuser = await User.findOneAndUpdate(
-    { $or: [{ phone: phone }, { userName: userName }] },
+    { phone: phone },
     { $set: body },
     { new: true, upsert: true }
   );
@@ -295,6 +347,8 @@ const verifyOTP = async (body) => {
     process.env.crypto_secret_key
   );
   const originalText = bytes.toString(CryptoJS.enc.Utf8);
+  let isNewUser = false;
+  if (foundUser.isVerified == false) isNewUser = true;
   if (originalText == otp) {
     foundUser.isVerified = true;
     foundUser.fcmToken = fcmToken;
@@ -306,6 +360,7 @@ const verifyOTP = async (body) => {
       roleId: foundUser.roleId,
       token: await generateAuthToken(foundUser),
       _id: foundUser._id,
+      isNewUser: isNewUser,
     };
   } else {
     return { message: msg.incorrectOTP };
@@ -318,8 +373,8 @@ const login = async (body) => {
   if (!isValid(userName)) return { message: msg.invalidUserName };
   if (!isValid(password)) return { message: "password is required" };
 
-  let foundUser = await User.findOne({
-    $or: [{ userName: userName }, { phone: userName }],
+  let foundUser = await User.findOne({ userName: userName ,
+    //$or: [{ userName: userName }, { phone: userName }],
     isDeleted: false,
     isVerified: true,
   });
@@ -332,9 +387,9 @@ const login = async (body) => {
 
   if (roleId === 1) foundUser.role = "admin"
 
-  const originalText = bytes.toString(CryptoJS.enc.Utf8);
+  //const originalText = bytes.toString(CryptoJS.enc.Utf8);
 
-  //const originalText = password;
+  const originalText = foundUser.password;
 
   if (originalText == password) {
     foundUser.userFcmToken = fcmToken;
@@ -353,6 +408,50 @@ const login = async (body) => {
   }
 };
 
+const resendOTP = async (body) => {
+  const { phone, countryCode = 91 } = body;
+
+  if (!isValid(phone)) return { message: "Phone number is required" };
+
+  const foundUser = await User.findOne({ phone: phone, isDeleted: false });
+  if (!foundUser) return { message: msg.userNotFound };
+
+  // Check if the OTP is expired, you can adjust the time limit based on your requirements.
+  let date1 = foundUser.otpDate;
+  let date1Time = date1.getTime();
+  let date2 = new Date();
+  let date2Time = date2.getTime();
+  let minutes = (date2Time - date1Time) / (1000 * 60);
+
+  if (minutes <= 10) {
+    return { message: "OTP is still valid. Please wait until it expires or try after 10 minutes." };
+  }
+
+  // Generate a new OTP
+  let OTP = Math.floor(1000 + Math.random() * 999999).toString();
+  let ciphertext = CryptoJS.AES.encrypt(OTP, process.env.crypto_secret_key).toString();
+
+  // Update OTP and the timestamp
+  foundUser.otp = ciphertext;
+  foundUser.otpDate = new Date();
+
+  // Send the OTP via SMS (You can reuse the sendSmsFromTwilio function)
+  let phoneNumber = `+${countryCode}${phone}`;
+  await sendSmsFromTwilio(
+    phoneNumber,
+    `Please enter this OTP ${OTP} . This code is valid for 10 minutes`,
+    OTP
+  );
+
+  // Save updated user
+  await foundUser.save();
+
+  return {
+    message: "OTP resent successfully. Please check your phone for the new OTP.",
+  };
+};
+
+
 const userNameCheck = async (body) => {
   const { userName } = body;
 
@@ -370,33 +469,77 @@ const userNameCheck = async (body) => {
   };
 };
 
-const resetPassword = async (body) => {
-  const { userId, password } = body;
+// const resetPassword = async (body) => {
+//   const { userId, password } = body;
 
-  if (!isValid(userId)) return { message: "phone or username is required" };
-  if (!isValid(password)) return { message: "password is required" };
+//   if (!isValid(userId)) throw "userId is required";
+//   if (!isValid(password)) throw "password is required";
+
+//   let check = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
+
+//   if (!check.test(password)) {
+//     throw "Password must be at least 6 characters long, include one letter, one number, and one special character.";
+//   }
+
+//   const foundUser = await User.findOne({
+//     $or: [{ phone: userId }, { userName: userId }],
+//     isDeleted: false,
+//   });
+
+//   if (!foundUser) throw msg.userNotFound;
+
+//   let OTP = Math.floor(1000 + Math.random() * 999).toString();
+//   let ciphertext = CryptoJS.AES.encrypt(
+//     OTP,
+//     process.env.crypto_secret_key
+//   ).toString();
+
+//   foundUser.resetPassword = CryptoJS.AES.encrypt(
+//     password,
+//     process.env.crypto_secret_key
+//   ).toString();
+
+//   let phoneNumber = `+${foundUser.countryCode}${foundUser.phone}`;
+//   console.log(phoneNumber);
+//   let abc = sendSmsFromTwilio(
+//     phoneNumber,
+//     `Please enter this OTP ${OTP} . This code is valid for 10 minutes`,
+//     OTP
+//   );
+//   console.log(abc, "===============");
+//   let newDate = new Date();
+//   foundUser.otp = ciphertext;
+//   foundUser.otpDate = newDate;
+//   await foundUser.save();
+
+//   return {
+//     msg: msg.success,
+//   };
+// };
+
+const resetPassword = async (body) => {
+  const { userName, newPassword, confirmPassword } = body;
+
+  if (!isValid(userId)) throw "userId is required";
+  if (!isValid(password)) throw "password is required";
 
   let check = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
 
   if (!check.test(password)) {
-    return { message: "Password must be at least 6 characters long, include one letter, one number, and one special character." };
+    throw "Password must be at least 6 characters long, include one letter, one number, and one special character.";
   }
 
+  // Find user by username (or phone)
   const foundUser = await User.findOne({
-    $or: [{ phone: userId }, { userName: userId }],
+    $or: [{ phone: userName }, { userName: userName }],
     isDeleted: false,
   });
 
-  if (!foundUser) return { message: msg.userNotFound };
+  if (!foundUser) throw msg.userNotFound;
 
-  let OTP = Math.floor(1000 + Math.random() * 999).toString();
-  let ciphertext = CryptoJS.AES.encrypt(
-    OTP,
-    process.env.crypto_secret_key
-  ).toString();
-
-  foundUser.resetPassword = CryptoJS.AES.encrypt(
-    password,
+  // Encrypt the new password
+  foundUser.password = CryptoJS.AES.encrypt(
+    newPassword,
     process.env.crypto_secret_key
   ).toString();
 
@@ -407,16 +550,18 @@ const resetPassword = async (body) => {
     `Please enter this OTP ${OTP} . This code is valid for 10 minutes`,
     OTP
   );
-
+  console.log(abc, "===============");
   let newDate = new Date();
   foundUser.otp = ciphertext;
   foundUser.otpDate = newDate;
   await foundUser.save();
 
   return {
-    msg: msg.success,
+    message: "Password reset successfully",
+    success: true,
   };
 };
+
 
 const verifyResetOtp = async (body) => {
   const { userId, otp, fcmToken } = body;
@@ -508,9 +653,11 @@ module.exports = {
   getState,
   getCity,
   uploadDataFromCsv,
+  uploadRestaurantFromCsv,
   sendOTP,
   verifyOTP,
   login,
+  resendOTP,
   userNameCheck,
   resetPassword,
   verifyResetOtp,

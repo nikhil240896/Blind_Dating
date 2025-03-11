@@ -1,14 +1,19 @@
 const socketIo = require('socket.io');
 const Message = require('../app/modules/user/message/model/message.model');
 const { User } = require('../app/modules/user/Registration/models/user.model');
-const messageModel = require('../app/modules/user/message/model/message.model');
 
 const socketHandler = (server) => {
-  const io = socketIo(server, { cors: { origin: '*' } });
+  //const io = socketIo(server, { cors: { origin: '*' } });
+  const io = socketIo(server, {
+    cors: {
+      origin: "*", // Allow any origin for testing. For production, restrict this.
+      methods: ["GET", "POST", "PATCH", "DELETE"],
+      credentials: true,
+    },
+  });
   const onlineUsers = {}; 
 
   io.on('connection', (socket) => {
-    console.log('User connected');
     socket.on('user-online', async (userId) => {
       
       onlineUsers[userId] = { socketId: socket.id, online: true };

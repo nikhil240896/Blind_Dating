@@ -19,11 +19,12 @@ const socketHandler = require("./src/socket/socket");
 const server = http.createServer(app);
 socketHandler(server);
 
+
 const path = require("path");
 
 app.use(cors({
   origin: "*",
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
@@ -84,7 +85,7 @@ routes.map((route) => {
 //cron.schedule("* * * * *", assignRestaurantsToGroups);
 
 // runs every Wednesday at 12:00 AM
-cron.schedule("0 0 * * 3",
+cron.schedule("* * * * *", // "0 0 * * 3"
   async () => {
     try {
       console.log("Running createGroups cron job at", new Date().toLocaleString());
@@ -100,7 +101,7 @@ cron.schedule("0 0 * * 3",
 );
 
 // runs every Wednesday at 9:45 AM
-cron.schedule("45 9 * * 3",
+cron.schedule("* * * * *",  // 45 9 * * 3
   async () => {
     try {
       await assignRestaurantsToGroups();

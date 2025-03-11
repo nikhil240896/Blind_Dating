@@ -8,12 +8,15 @@ const UserSchema = new mongoose.Schema(
     email: { type: String, trim: true },
     phone: { type: String, trim: true, unique: true }, // required: true
     profile: { type: String, trim: true },
-    userName: { type: String, trim: true, unique: true },
+    userName: {
+      type: String, trim: true,
+      // unique: true
+    },
     countryCode: { type: Number, default: 91 }, // required: true
     otp: { type: String, trim: true }, // required: true
-    otpDate: { type: Date,  }, // required: true
+    otpDate: { type: Date, default: Date.now }, // required: true
     isVerified: { type: Boolean, default: false },
-    password: { type: String,  trim: true }, // required: true,
+    password: { type: String, trim: true }, // required: true,
     age: { type: Number, min: 18 },
     currentCity: { type: String },
     homeTown: { type: String },
@@ -21,16 +24,16 @@ const UserSchema = new mongoose.Schema(
     language: { type: String, trim: true },
 
     online: { type: Boolean, default: false },
-    
+
     yourAge: { type: String, trim: true },
     State: { type: String },
     City: { type: String },
     Country: { type: String },
-    
+
     hobbies: [{ type: String, trim: true }],
-    mealPreference : { type : String , trim : true }, // "Veg Only" ,"Non-Veg Only" ,"No Restrictions"
-    venuePreference : { type : String , trim : true }, // Food & Alcohol, Food Only
-    budget : { type : String, required : true, enum : ["₹", "₹₹", "₹₹₹"], default : "₹" },
+    mealPreference: { type: String, trim: true }, // "Vegetarian" ,"Non-Vegetarian" ,"Any"
+    venuePreference: { type: String, trim: true }, // Food & Alcohol, Food Only
+    budget: { type: String, required: true, enum: ["₹", "₹₹", "₹₹₹"], default: "₹" },
     gender: { type: String, trim: true }, // , enum: ["Male", "Female", "Others"]
     occupation: { type: String, trim: true },
 

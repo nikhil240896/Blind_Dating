@@ -6,6 +6,8 @@ const GroupSchema = new mongoose.Schema({
   size: { type: Number, enum: [6, 7, 8], required: true },
   meetingDate: { type: Date, required: true },
   groupAccepted : { type : Boolean, default : false},
+  grouped : { type : Boolean, default : false},
+  restaurantAssigned : { type : Boolean, default : false},
   meetingConcluded : { type : Boolean, default : false},
   createdAt: { type: Date, default: Date.now },
 });

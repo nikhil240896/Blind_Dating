@@ -1,13 +1,14 @@
+const jwt = require("jsonwebtoken");
+let validator = require("validator");
+const { Country, State, City } = require('country-state-city');
+
 const { msg } = require("../../../../../../config/message");
 const { User } = require("../../../Registration/models/user.model");
 const CryptoJS = require("crypto-js");
 const { wrapAsync } = require("../../../../../helpers/router.helper");
-const jwt = require("jsonwebtoken");
-let validator = require("validator");
 const { isValid } = require("../../../../../middleware/validator.middleware");
-const {
-  userAuthenticate,
-} = require("../../../../../middleware/jwt.middleware");
+const { userAuthenticate } = require("../../../../../middleware/jwt.middleware");
+
 
 
 const validateRequiredFields = (body) => {
@@ -17,9 +18,9 @@ const validateRequiredFields = (body) => {
     "email",
     "language",
     "yourAge",
-    "State",
-    "City",
-    "Country",
+    "country",
+    "state",
+    "city",
     "occupation",
     "gender",
     "spokenLanguage",
@@ -40,9 +41,9 @@ const fillInformations = async (body) => {
     email,
     language,
     yourAge,
-    State,
-    City,
-    Country,
+    state,
+    city,
+    country,
     occupation,
     gender,
     hobbies,
@@ -67,9 +68,9 @@ const fillInformations = async (body) => {
     email,
     language,
     yourAge,
-    State,
-    City,
-    Country,
+    state,
+    city,
+    country,
     occupation,
     gender,
     spokenLanguage,
@@ -80,6 +81,8 @@ const fillInformations = async (body) => {
 
 const submitUserData = async (user, body) => {
   const userInfo = await fillInformations(body);
+
+  console.log("==========================userInfo=================", userInfo);
 
   const existingUser = user;
 
@@ -93,15 +96,16 @@ const submitUserData = async (user, body) => {
     existingUser.lastName = userInfo.lastName;
     existingUser.language = userInfo.language;
     existingUser.yourAge = userInfo.yourAge;
-    existingUser.State = userInfo.State;
-    existingUser.City = userInfo.City;
-    existingUser.Country = userInfo.Country;
+    existingUser.Country = userInfo.country;
+    existingUser.State = userInfo.state;
+    existingUser.City = userInfo.city;
     existingUser.occupation = userInfo.occupation;
     existingUser.gender = userInfo.gender;
     existingUser.spokenLanguage = userInfo.spokenLanguage;
     existingUser.location = userInfo.location;
     existingUser.hobbies = userInfo.hobbies;
     existingUser.email = userInfo.email;
+    //existingUser.location = userInfo.location;
 
     if (body.lat && body.lng) {
       existingUser.location = {
@@ -124,17 +128,27 @@ const submitUserData = async (user, body) => {
       // phoneNumber: userInfo.phoneNumber,
       language: userInfo.language,
       yourAge: userInfo.yourAge,
-      State: userInfo.State,
-      City: userInfo.City,
-      Country: userInfo.Country,
+      Country: userInfo.country.split(", ")[1],
+      State: userInfo.state.split(", ")[1],
+      City: userInfo.city,
       occupation: userInfo.occupation,
       gender: userInfo.gender,
       spokenLanguage: userInfo.spokenLanguage,
-      location: userInfo.location,
+      //location: userInfo.location,
+
       hobbies:userInfo.hobbies,
     });
 
+    if (userInfo.lat && userInfo.lng) {
+      //newUser.location = location;
+      newUser.location = {
+        type: "Point",
+        coordinates: [parseFloat(userInfo.lng), parseFloat(userInfo.lat)], // [longitude, latitude]
+      };
+    }
+
     await newUser.save();
+
     return {
       msg: msg.success,
       // user: newUser,

@@ -1,28 +1,3 @@
-// const mongoose = require('mongoose');
-// const userSchema = new mongoose.Schema({
-//     userId:{
-//         type:mongoose.Schema.Types.ObjectId,
-//         ref:"User",
-//         required:true,
-//     },
-//     title:{
-//         type:String,
-//         required:true,
-//         trim:true,
-//     },
-//     description:{
-//         type:String,
-//         required:true,
-//         trim:true,
-//     },
-//     image:[{
-//         type:String,
-//     }]
-// });
-
-// const Blog= mongoose.model('BlogPost',userSchema);
-// module.exports ={Blog};  
-
 const mongoose = require('mongoose');
 
 const blogPostSchema = new mongoose.Schema({
@@ -31,7 +6,7 @@ const blogPostSchema = new mongoose.Schema({
     required: true,
     // trim: true
   },
-  aboutAuthor:{
+  aboutAuthor: {
     type: String,
     required: true,
     // trim: true
@@ -42,19 +17,14 @@ const blogPostSchema = new mongoose.Schema({
     // required: true
   },
   author: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
+    type: String,
     // required: true
   },
-//   image: {
-//     type: String,
-//     required: false
-//   },
-image: {
+  image: {
     type: String,
     required: false,
     validate: {
-      validator: function(v) {
+      validator: function (v) {
         // Basic URL validation
         return !v || /^https?:\/\/.+/.test(v);
       },

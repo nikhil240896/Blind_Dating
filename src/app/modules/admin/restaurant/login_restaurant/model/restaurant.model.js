@@ -9,7 +9,6 @@ const restaurantSchema = new mongoose.Schema({
   budgetRange : { type : String, required : true, enum : ["₹", "₹₹", "₹₹₹"], default : "₹" },
   //budgetRange : { type : String, required : true, enum : ["Low", "Medium", "High"], default : "Low" },
 
-  gstNumber: { type: String, required: true, trim: true },
   password: { type: String, required: true, trim: true },
   roleId: { type: Number, required: true, default: 2 },   
 
@@ -17,7 +16,6 @@ const restaurantSchema = new mongoose.Schema({
   city: { type: String, trim: true },
   area: { type: String, trim: true },
   locality: { type: String, trim: true },
-  street: { type: String, trim: true },
 
   location: {
     type: { type: String, enum: ["Point"], default: "Point" },

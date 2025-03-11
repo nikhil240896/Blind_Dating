@@ -14,6 +14,7 @@ const {
   getState,
   getCity,
   uploadDataFromCsv,
+  uploadRestaurantFromCsv,
   sendOTP,
   verifyOTP,
   login,
@@ -21,6 +22,7 @@ const {
   resetPassword,
   verifyResetOtp,
   userProfile,
+  resendOTP,
   updateUserProfile,
   calculateTimeStamp
 } = require("../controllers/user.controller");
@@ -30,6 +32,7 @@ router.get("/getState", wrapAsync(getState));
 router.get("/getCity", wrapAsync(getCity));
 
 router.post("/uploadData", fileUploader([{ name: "csvFile", maxCount: 1 }], "csvFile"), wrapAsync(uploadDataFromCsv));
+router.post("/uploadRestaurant", fileUploader([{ name: "csvFile", maxCount: 1 }], "csvFile"), wrapAsync(uploadRestaurantFromCsv));
 
 
 router.post("/sendOTP", wrapAsync(sendOTP));
@@ -38,6 +41,7 @@ router.post("/login", wrapAsync(login));
 router.post("/userNameCheck", wrapAsync(userNameCheck));
 router.post("/resetPassword", wrapAsync(resetPassword));
 router.post("/verifyResetOtp", wrapAsync(verifyResetOtp));
+router.post("/resendOTP", wrapAsync(resendOTP));
 router.get("/userProfile", authuthenticate, wrapAsync(userProfile));
 router.put("/updateUserProfile", authuthenticate, wrapAsync(updateUserProfile));
 router.get("/calculateTimeStamp", wrapAsync(calculateTimeStamp));
