@@ -9,6 +9,8 @@ const GroupSchema = new mongoose.Schema({
   grouped : { type : Boolean, default : false},
   restaurantAssigned : { type : Boolean, default : false},
   meetingConcluded : { type : Boolean, default : false},
+  groupCreatedBy: { type : String, enum : ["Automatically", "Admin"], default : "Automatically" },
+  groupExtendedByAdmin : { type : Boolean, default : false },
   createdAt: { type: Date, default: Date.now },
 });
 

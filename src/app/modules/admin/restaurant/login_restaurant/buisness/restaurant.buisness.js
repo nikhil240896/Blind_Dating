@@ -92,10 +92,10 @@ const getRestaurantName = async (user, query) => {
 
   const obj = {};
 
-  if(query.restaurantName) {
+  if (query.restaurantName) {
     obj.restaurantName = { $regex: query.restaurantName, $options: 'i' };
   }
-  
+
   const restaurants = await admin_Restaurant.find({ ...obj, isDelete: false });
 
   if (!restaurants || restaurants.length === 0) {
@@ -281,7 +281,7 @@ const updateBooking = async (params, body, user) => {
 
   const groupDoc = await Group.findById(booking.groupId);
 
-  const findNextWednesday = getNextWednesdayNew();  
+  const findNextWednesday = getNextWednesdayNew();
   const startOfDayNextWednesday = new Date(findNextWednesday.setHours(0, 0, 0, 0));
 
   // Update all users in the group with declined status
@@ -512,7 +512,7 @@ const getUniqueAreas = async (user, query) => {
   try {
     const areas = await admin_Restaurant.aggregate([
       {
-        $match : { city : { $regex : query.city, $options : 'i' } }
+        $match: { city: { $regex: query.city, $options: 'i' } }
       },
       {
         $group: {
@@ -568,7 +568,9 @@ const getGroupsByRestaurantId = async (user, params, body) => {
   const restaurantId = params.id; // restaurantId
   const status = body.status;
 
-  const data = await RestaurantAssignment.find({ restaurantId: restaurantId, status: status }).sort({ meetingDate: -1 });
+  const data = await RestaurantAssignment.find({ restaurantId: restaurantId, status: status })
+    .populate("restaurantId", "restaurantName")
+    .sort({ meetingDate: -1 });
 
   if (!data || data.length === 0) {
     return { message: "No data found." }

@@ -322,6 +322,7 @@ const sendOTP = async (body) => {
 
   return {
     message: msg.success,
+    otp : OTP
   };
 };
 
@@ -347,8 +348,10 @@ const verifyOTP = async (body) => {
     process.env.crypto_secret_key
   );
   const originalText = bytes.toString(CryptoJS.enc.Utf8);
+
   let isNewUser = false;
   if (foundUser.isVerified == false) isNewUser = true;
+  
   if (originalText == otp) {
     foundUser.isVerified = true;
     foundUser.fcmToken = fcmToken;

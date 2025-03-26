@@ -40,7 +40,7 @@ const findUserByUsername = async (user, body) => {
         return { message: "Username is required" };
     }
 
-    const foundUser = await User.findOne({
+    const foundUser = await User.find({
         userName: { $regex: new RegExp(username, "i") },
         isDeleted: false
     }).select("firstName lastName userName email phone");

@@ -34,271 +34,6 @@ function groupUsersByAge(users, maxDifference) {
 }
 
 
-// function balanceGender(users) {
-//     const males = users.filter(user => user.gender === "Male");
-//     const females = users.filter(user => user.gender === "Female");
-
-//     if (users.length === 6) {
-//         if ([3, 4].includes(males.length) && [3, 2].includes(females.length)) return users;
-//         if ([3, 4].includes(females.length) && [3, 2].includes(males.length)) return users;
-//     } else if (users.length > 6) {
-//         if (males.length >= 3 && females.length >= 3) return users;
-//     }
-
-//     return null;
-// }
-
-
-// 2
-
-// function balanceGender(users) {
-//     const males = users.filter(user => user.gender === "Male");
-//     const females = users.filter(user => user.gender === "Female");
-
-//     let possibleGroups = [];
-
-//     // Prioritize 6-member groups first
-//     const validCombinations = [
-//         { males: 3, females: 3 },
-//         { males: 4, females: 2 },
-//         { males: 2, females: 4 }
-//     ];
-
-//     for (const combination of validCombinations) {
-//         if (males.length >= combination.males && females.length >= combination.females) {
-//             possibleGroups.push([
-//                 ...males.slice(0, combination.males),
-//                 ...females.slice(0, combination.females)
-//             ]);
-//         }
-//     }
-
-//     // If 6-member groups are not possible, try for an 8-member group
-//     if (possibleGroups.length === 0 && males.length >= 3 && females.length >= 3) {
-//         possibleGroups.push([
-//             ...males.slice(0, 4),
-//             ...females.slice(0, 4)
-//         ]);
-//     }
-
-//     return possibleGroups.length ? possibleGroups[0] : null;
-// }
-
-
-// 3 (Working for 8)
-
-// function balanceGender(users) {
-//     const males = users.filter(user => user.gender === "Male");
-//     const females = users.filter(user => user.gender === "Female");
-
-//     let finalGroup = null;
-
-//     // Step 1: Try forming a valid 6-member group first
-//     const validCombinations = [
-//         { males: 3, females: 3 },
-//         { males: 4, females: 2 },
-//         { males: 2, females: 4 }
-//     ];
-
-//     for (const combo of validCombinations) {
-//         if (males.length >= combo.males && females.length >= combo.females) {
-//             finalGroup = [
-//                 ...males.slice(0, combo.males),
-//                 ...females.slice(0, combo.females)
-//             ];
-//             break; // Stop once we find a valid 6-member group
-//         }
-//     }
-
-//     if (!finalGroup) return null; // If no valid 6-member group found, return null
-
-//     // Step 2: Try extending the group to 7 or 8 while keeping at least 3 males & 3 females
-//     for (let newSize = 7; newSize <= 8; newSize++) {
-//         const remainingUsers = users.filter(user => !finalGroup.includes(user));
-
-//         for (const user of remainingUsers) {
-//             const tempGroup = [...finalGroup, user];
-
-//             const maleCount = tempGroup.filter(u => u.gender === "Male").length;
-//             const femaleCount = tempGroup.filter(u => u.gender === "Female").length;
-
-//             if (maleCount >= 3 && femaleCount >= 3 && tempGroup.length <= 8) {
-//                 finalGroup = tempGroup;
-//             }
-//         }
-//     }
-
-//     return finalGroup;
-// }
-
-
-// 4
-
-// function balanceGender(users) {
-//     const males = users.filter(user => user.gender === "Male");
-//     const females = users.filter(user => user.gender === "Female");
-
-//     let groups = [];
-
-//     // Step 1: Create groups of exactly 6
-//     while (males.length >= 3 && females.length >= 3) {
-//         groups.push(males.splice(0, 3).concat(females.splice(0, 3)));
-//     }
-
-//     while (males.length >= 4 && females.length >= 2) {
-//         groups.push(males.splice(0, 4).concat(females.splice(0, 2)));
-//     }
-
-//     // while (males.length >= 2 && females.length >= 4) {
-//     //     groups.push(males.splice(0, 2).concat(females.splice(0, 4)));
-//     // }
-
-//     let remainingUsers = [...males, ...females];
-
-//     // Step 2: Extend existing groups to 7 or 8 if possible
-//     for (let group of groups) {
-//         while (group.length < 8 && remainingUsers.length > 0) {
-//             let userToAdd = remainingUsers.shift();
-//             let tempGroup = [...group, userToAdd];
-
-//             const maleCount = tempGroup.filter(u => u.gender === "Male").length;
-//             const femaleCount = tempGroup.filter(u => u.gender === "Female").length;
-
-//             if (maleCount >= 3 && femaleCount >= 3) {
-//                 group.push(userToAdd);
-//             } else {
-//                 remainingUsers.push(userToAdd); // Put back if conditions not met
-//             }
-//         }
-//     }
-
-//     return { groups, ungroupedUsers: remainingUsers };
-// }
-
-
-
-// 5 (not creating 7 group member)
-
-// function balanceGender(users) {
-//     let males = users.filter(user => user.gender === "Male");
-//     let females = users.filter(user => user.gender === "Female");
-
-//     let groups = [];
-
-//     // Step 1: Create groups of 6 (allowed distributions: 3M-3F, 4M-2F)
-//     while (males.length >= 3 && females.length >= 3) {
-//         groups.push(males.splice(0, 3).concat(females.splice(0, 3)));
-//     }
-
-//     while (males.length >= 4 && females.length >= 2) {
-//         groups.push(males.splice(0, 4).concat(females.splice(0, 2)));
-//     }
-
-//     let remainingUsers = [...males, ...females];
-
-//     // Step 2: Extend some groups to 7 before going to 8
-//     for (let group of groups) {
-//         if (group.length === 6 && remainingUsers.length > 0) {
-//             let userToAdd = remainingUsers.shift();
-//             let tempGroup = [...group, userToAdd];
-
-//             const maleCount = tempGroup.filter(u => u.gender === "Male").length;
-//             const femaleCount = tempGroup.filter(u => u.gender === "Female").length;
-
-//             if (maleCount >= 3 && femaleCount >= 3) {
-//                 group.push(userToAdd); // Allow group size 7
-//             } else {
-//                 remainingUsers.push(userToAdd); // Put back if balance is off
-//             }
-//         }
-//     }
-
-//     // Step 3: Extend some groups to 8
-//     for (let group of groups) {
-//         if (group.length === 7 && remainingUsers.length > 0) {
-//             let userToAdd = remainingUsers.shift();
-//             let tempGroup = [...group, userToAdd];
-
-//             const maleCount = tempGroup.filter(u => u.gender === "Male").length;
-//             const femaleCount = tempGroup.filter(u => u.gender === "Female").length;
-
-//             if (maleCount === 4 || maleCount === 5) {
-//                 group.push(userToAdd); // Allow group size 8
-//             } else {
-//                 remainingUsers.push(userToAdd); // Put back if balance is off
-//             }
-//         }
-//     }
-
-//     return { groups, ungroupedUsers: remainingUsers };
-// }
-
-
-// 6
-
-// function balanceGender(users) {
-//     let males = users.filter(user => user.gender === "Male");
-//     let females = users.filter(user => user.gender === "Female");
-
-//     let groups = [];
-
-//     // Step 1: Create groups of 6 (allowed distributions: 3M-3F, 4M-2F, 2M-4F)
-//     while (males.length >= 3 && females.length >= 3) {
-//         groups.push(males.splice(0, 3).concat(females.splice(0, 3)));
-//     }
-
-//     while (males.length >= 4 && females.length >= 2) {
-//         groups.push(males.splice(0, 4).concat(females.splice(0, 2)));
-//     }
-
-//     while (males.length >= 2 && females.length >= 4) {
-//         groups.push(males.splice(0, 2).concat(females.splice(0, 4)));
-//     }
-
-//     let remainingUsers = [...males, ...females];
-
-//     // Step 2: Extend some groups to 7
-//     for (let group of groups) {
-//         if (group.length === 6 && remainingUsers.length > 0) {
-//             let userToAdd = remainingUsers.shift();
-//             let tempGroup = [...group, userToAdd];
-
-//             const maleCount = tempGroup.filter(u => u.gender === "Male").length;
-//             const femaleCount = tempGroup.filter(u => u.gender === "Female").length;
-
-//             // For a group of 7, we allow either (3M-4F) or (4M-3F)
-//             if ((maleCount === 3 && femaleCount === 4) || (maleCount === 4 && femaleCount === 3)) {
-//                 group.push(userToAdd); // Allow group size 7
-//                 continue; // Move to the next group
-//             } else {
-//                 remainingUsers.push(userToAdd); // Put back if balance is off
-//             }
-//         }
-//     }
-
-//     // Step 3: Extend some groups to 8
-//     for (let group of groups) {
-//         if (group.length === 7 && remainingUsers.length > 0) {
-//             let userToAdd = remainingUsers.shift();
-//             let tempGroup = [...group, userToAdd];
-
-//             const maleCount = tempGroup.filter(u => u.gender === "Male").length;
-//             const femaleCount = tempGroup.filter(u => u.gender === "Female").length;
-
-//             // For a group of 8, we allow either (4M-4F) or (5M-3F)
-//             if ((maleCount === 4 && femaleCount === 4) || (maleCount === 5 && femaleCount === 3)) {
-//                 group.push(userToAdd); // Allow group size 8
-//             } else {
-//                 remainingUsers.push(userToAdd); // Put back if balance is off
-//             }
-//         }
-//     }
-
-//     return { groups, ungroupedUsers: remainingUsers };
-// }
-
-
-// 7 
 
 function balanceGender(users) {
     let males = users.filter(user => user.gender === "Male");
@@ -371,11 +106,24 @@ function balanceGender(users) {
         }
     }
 
+    // Step 4: Create all-male or all-female groups if ungrouped users remain
+    while (remainingUsers.length >= 6) {
+        const allMales = remainingUsers.filter(user => user.gender === "Male");
+        const allFemales = remainingUsers.filter(user => user.gender === "Female");
+
+        if (allMales.length >= 6) {
+            groups.push(allMales.splice(0, 6));
+            remainingUsers = [...allMales, ...allFemales];
+        } else if (allFemales.length >= 6) {
+            groups.push(allFemales.splice(0, 6));
+            remainingUsers = [...allMales, ...allFemales];
+        } else {
+            break; // No valid all-male or all-female groups can be formed
+        }
+    }
+
     return { groups, ungroupedUsers: remainingUsers };
 }
-
-
-
 
 
 
@@ -398,39 +146,6 @@ function calculateDistance(loc1, loc2) {
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
 }
-
-
-// function groupUsersByHobby(users) {
-//     const commonHobbies = users.reduce((acc, user) => acc.filter(hobby => user.hobbies.includes(hobby)), users[0].hobbies);
-//     return commonHobbies.length ? [users] : [];
-// }
-
-
-
-// function groupUsersByHobby(users) {
-//     const groupedUsers = [];
-
-//     while (users.length) {
-//         let user = users.shift();
-//         let group = [user];
-//         let commonHobbies = new Set(user.hobbies);
-
-//         for (let i = users.length - 1; i >= 0; i--) {
-//             let otherUser = users[i];
-//             let sharedHobbies = otherUser.hobbies.filter(hobby => commonHobbies.has(hobby));
-            
-//             if (sharedHobbies.length > 0) {
-//                 group.push(users.splice(i, 1)[0]);
-//                 commonHobbies = new Set(sharedHobbies);
-//             }
-//         }
-        
-//         if (group.length > 1) groupedUsers.push(group);
-//     }
-//     return groupedUsers;
-// }
-
-
 
 
 function groupUsersByHobby(users) {
@@ -457,7 +172,7 @@ function groupUsersByHobby(users) {
     return groupedUsers;
 }
 
-// ADDED
+// Added
 function groupUsersByMealPreference(users) {
     const groups = [];
     while (users.length) {
@@ -475,29 +190,6 @@ function groupUsersByMealPreference(users) {
     }
     return groups;
 }
-
-
-// function groupUsersByVenuePreference(users) {
-//     const groups = [];
-    
-//     while (users.length) {
-//         const user = users.shift(); // Take the first user
-//         const group = [user];
-
-//         // Filter out users with the same venuePreference
-//         const sameVenueUsers = users.filter(u => u.venuePreference === user.venuePreference);
-        
-//         // Add them to the group and remove them from the users list
-//         sameVenueUsers.forEach(u => {
-//             group.push(u);
-//             users.splice(users.indexOf(u), 1); // Remove from main users list
-//         });
-
-//         if (group.length > 1) groups.push(group);
-//     }
-
-//     return groups;
-// }
 
 
 function groupUsersByVenuePreference(users) {

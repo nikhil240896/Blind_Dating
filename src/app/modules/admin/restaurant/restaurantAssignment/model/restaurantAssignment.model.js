@@ -8,6 +8,7 @@ const RestaurantAssignmentSchema = new mongoose.Schema({
   groupSize : { type : Number },
   meetingDate : { type : Date },
   meetingConcluded : { type : Boolean, default : false},
+  restaurantAssignedBy: { type : String, enum : ["Automatically", "Admin"], default : "Automatically" },
   createdAt : { type : Date, default : Date.now },
 
 });

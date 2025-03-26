@@ -5,7 +5,8 @@ const cron = require("node-cron");
 const bodyParser = require("body-parser");
 const { env } = require("./src/environment/environment");
 const { createGroups } = require("./src/app/modules/admin/restaurant/groupusers/business/groupusers.business");
-const { assignRestaurantsToGroups } = require("./src/app/modules/admin/restaurant/restaurantAssignment/business/restaurantAssignment.business")
+const { assignRestaurantsToGroups } = require("./src/app/modules/admin/restaurant/restaurantAssignment/business/restaurantAssignment.business");
+const { groupUngroupedUsers } = require("./src/app/modules/admin/restaurant/ungroupedUsersGroup/business/ungroupedUsersGroup.business");
 const routes = require("./route");
 const mongoose = require("./src/app/db/mongoose");
 const port = process.env.PORT || 3000;
@@ -81,16 +82,25 @@ routes.map((route) => {
   app.use(route.path, route.handler);
 });
 
-//cron.schedule("* * * * *", createGroups);
-//cron.schedule("* * * * *", assignRestaurantsToGroups);
-
 // runs every Wednesday at 12:00 AM
-cron.schedule("* * * * *", // "0 0 * * 3"
+cron.schedule("* * * * *",  // "0 0 * * 3"  "* * * * *"  "46 13 * * 2"
   async () => {
     try {
-      console.log("Running createGroups cron job at", new Date().toLocaleString());
-      console.log("Running createGroups cron job at 12 : 00 am");
-      await createGroups();
+      //console.log("Running createGroups cron job at", new Date().toLocaleString());
+      //await createGroups();
+    } catch (error) {
+      console.error("Error executing assign function:", error);
+    }
+  },
+  {
+    timezone: "Asia/Kolkata", // Setting time zone to IST
+  }
+);
+
+cron.schedule("* * * * *",  // "* * * * *"  "38 12 * * 2"
+  async () => {
+    try {
+      //await groupUngroupedUsers();
     } catch (error) {
       console.error("Error executing assign function:", error);
     }
@@ -101,10 +111,10 @@ cron.schedule("* * * * *", // "0 0 * * 3"
 );
 
 // runs every Wednesday at 9:45 AM
-cron.schedule("* * * * *",  // 45 9 * * 3
+cron.schedule("* * * * *",  // "45 9 * * 3"   "3 15 * * 2"
   async () => {
     try {
-      await assignRestaurantsToGroups();
+      //await assignRestaurantsToGroups();
     } catch (error) {
       console.error("Error executing assign function:", error);
     }
@@ -113,8 +123,6 @@ cron.schedule("* * * * *",  // 45 9 * * 3
     timezone: "Asia/Kolkata", // Setting time zone to IST
   }
 );
-
-//cron.schedule("0 10 * * 3", assignRestaurantsToGroups); // runs every Wednesday at 10:00 AM
 
 server.listen(port, '0.0.0.0', () => {
   console.log(`server is running on port ${port}`);
