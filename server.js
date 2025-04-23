@@ -83,11 +83,11 @@ routes.map((route) => {
 });
 
 // runs every Wednesday at 12:00 AM
-cron.schedule("17 15 * * 4",  // "0 0 * * 3"  "* * * * *"  "46 13 * * 2"
+cron.schedule("0 0 * * 3",
   async () => {
     try {
       //console.log("Running createGroups cron job at", new Date().toLocaleString());
-      //await createGroups();
+      await createGroups();
     } catch (error) {
       console.error("Error executing assign function:", error);
     }
@@ -97,10 +97,11 @@ cron.schedule("17 15 * * 4",  // "0 0 * * 3"  "* * * * *"  "46 13 * * 2"
   }
 );
 
-cron.schedule("* * * * *",  // "* * * * *"  "38 12 * * 2"
+// runs every Wednesday at 2:00 AM
+cron.schedule("0 2 * * 3",
   async () => {
     try {
-      //await groupUngroupedUsers();
+      await groupUngroupedUsers();
     } catch (error) {
       console.error("Error executing assign function:", error);
     }
@@ -111,10 +112,10 @@ cron.schedule("* * * * *",  // "* * * * *"  "38 12 * * 2"
 );
 
 // runs every Wednesday at 9:45 AM
-cron.schedule("* * * * *",  // "45 9 * * 3"   "3 15 * * 2"
+cron.schedule("45 9 * * 3" ,
   async () => {
     try {
-      //await assignRestaurantsToGroups();
+      await assignRestaurantsToGroups();
     } catch (error) {
       console.error("Error executing assign function:", error);
     }
