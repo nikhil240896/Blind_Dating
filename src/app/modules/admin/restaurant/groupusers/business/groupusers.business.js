@@ -309,7 +309,7 @@ const createGroups9 = async () => {
 
                         for (const finalGroup of finalGroups) {
                             const { groups, ungroupedUsers: remainingUsers } = balanceGender(finalGroup);
-                            
+
                             if (groups.length) {
                                 const groupDocs = groups.map(group => ({
                                     users: group.map(user => user._id),
@@ -397,7 +397,7 @@ const createGroups24More = async () => {
 
                     for (const finalGroup of finalGroups) {
                         const { groups, ungroupedUsers: remainingUsers } = balanceGender(finalGroup);
-                        
+
                         if (groups.length) {
                             await Group.insertMany(groups.map(g => ({
                                 users: g.map(user => user._id),
@@ -444,7 +444,23 @@ const createGroups = async () => {
     try {
         console.log("========== Running Grouping Cron ==========");
 
-        let pendingBookings = await Booking.find({ status: "pending", grouped: false }).populate("userId").lean();
+        const nextWednesday = getNextWednesdayNew();
+        const startOfDayNextWednesday = new Date(nextWednesday.setHours(0, 0, 0, 0));
+
+        // let pendingBookings = await Booking.find({
+        //     status: "pending",
+        //     grouped: false,
+        // }).populate("userId").lean();
+
+        let pendingBookings = await Booking.find({
+            status: "pending",
+            grouped: false,
+            meetingDate: {
+                $gte: startOfDayNextWednesday,
+                $lt: new Date(startOfDayNextWednesday).setDate(startOfDayNextWednesday.getDate() + 1) // Check only the date, not time
+            }
+        }).populate("userId").lean();
+
         if (!pendingBookings.length) return console.log("No pending bookings found.");
 
         let users = pendingBookings.map(booking => booking.userId).filter(user => user);

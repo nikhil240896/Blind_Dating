@@ -83,7 +83,7 @@ routes.map((route) => {
 });
 
 // runs every Wednesday at 12:00 AM
-cron.schedule("* * * * *",  // "0 0 * * 3"  "* * * * *"  "46 13 * * 2"
+cron.schedule("17 15 * * 4",  // "0 0 * * 3"  "* * * * *"  "46 13 * * 2"
   async () => {
     try {
       //console.log("Running createGroups cron job at", new Date().toLocaleString());

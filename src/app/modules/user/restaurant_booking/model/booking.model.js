@@ -12,7 +12,7 @@ const bookingSchema = new Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
-bookingSchema.index({ status: 1, grouped: 1, temporaryGrouped : 1 });
+bookingSchema.index({ status: 1, grouped: 1, temporaryGrouped : 1, meetingDate : 1 });
 
 const Booking = mongoose.model('Booking', bookingSchema);
 module.exports = { Booking};

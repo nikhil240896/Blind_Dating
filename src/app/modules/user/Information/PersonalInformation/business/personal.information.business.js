@@ -21,6 +21,7 @@ const validateRequiredFields = (body) => {
     "country",
     "state",
     "city",
+    "area",
     "occupation",
     "gender",
     "spokenLanguage",
@@ -43,6 +44,7 @@ const fillInformations = async (body) => {
     yourAge,
     state,
     city,
+    area,
     country,
     occupation,
     gender,
@@ -70,6 +72,7 @@ const fillInformations = async (body) => {
     yourAge,
     state,
     city,
+    area,
     country,
     occupation,
     gender,
@@ -99,6 +102,7 @@ const submitUserData = async (user, body) => {
     existingUser.Country = userInfo.country;
     existingUser.State = userInfo.state;
     existingUser.City = userInfo.city;
+    existingUser.area = userInfo.area; // new
     existingUser.occupation = userInfo.occupation;
     existingUser.gender = userInfo.gender;
     existingUser.spokenLanguage = userInfo.spokenLanguage;
@@ -131,6 +135,7 @@ const submitUserData = async (user, body) => {
       Country: userInfo.country.split(", ")[1],
       State: userInfo.state.split(", ")[1],
       City: userInfo.city,
+      area: userInfo.area, // new
       occupation: userInfo.occupation,
       gender: userInfo.gender,
       spokenLanguage: userInfo.spokenLanguage,
@@ -160,23 +165,7 @@ const getUserData = async (user) => {
 
   return {
     msg: msg.success,
-    data: {
-      _id: user._id,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      language: user.language,
-      yourAge: user.yourAge,
-      State: user.State,
-      City: user.City,
-      Country: user.Country,
-      spokenLanguage: user.spokenLanguage,
-      updatedAt: user.updatedAt,
-      userName: user.userName,
-      gender: user.gender,
-      occupation: user.occupation,
-      location: user.location,
-      hobbies:user.hobbies,
-    },
+    data: user
   };
 
 };

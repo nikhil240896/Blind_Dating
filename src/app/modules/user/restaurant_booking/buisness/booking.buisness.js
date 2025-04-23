@@ -9,9 +9,14 @@ const { getNextWednesday, getNextWednesdayIST, getNextWednesdayNew } = require("
 const moment = require('moment-timezone');
 
 
-const createBookingsForAllUsers = async () => {
+const createBookingsForAllUsers = async (query) => {
   try {
-    const users = await User.find({ isDeleted: false, blocked: false });
+
+    const { bookingDate } = query;
+
+    const meetingDate = new Date(bookingDate);
+    
+    const users = await User.find({ isDeleted: false, blocked: false }).limit(960);
 
     if (!users.length) {
       return { success: false, message: "No users found to create bookings for." };
@@ -19,8 +24,8 @@ const createBookingsForAllUsers = async () => {
 
     const bookings = users.map(user => ({
       userId: user._id,
-      status: "pending",
-      meetingDate: getNextWednesdayNew()
+      //status: "pending",
+      meetingDate: meetingDate  // getNextWednesdayNew()
     }));
 
     await Booking.insertMany(bookings);
@@ -34,10 +39,67 @@ const createBookingsForAllUsers = async () => {
 };
 
 
-const createBooking = async (user) => {
+// const createBooking = async (user, query) => {
+//   try {
+//     const userId = user._id;
+//     const currentTime = moment().tz("Asia/Kolkata");
+
+//     const { bookingDate } = query;
+
+//     const meetingDate = new Date(bookingDate);
+
+//     if (!user.location || !user.location.coordinates || user.location.coordinates.length === 0) {
+//       return { message: "Please provide your location before making a booking." };
+//     }
+
+//     // Block booking between Tuesday 8 PM and Thursday 12 PM (IST)
+//     const isTuesdayAfter8PM = currentTime.day() === 2 && currentTime.hour() >= 20; // After 8:00 PM on Tuesday
+//     const isBeforeThursday12PM = currentTime.day() === 3 || (currentTime.day() === 4 && currentTime.hour() < 12); // Before 12:00 PM on Thursday
+
+//     // Check if the current time is within the restricted time window (Tuesday 8:00 PM to Thursday 12:00 PM)
+//     if (isTuesdayAfter8PM || isBeforeThursday12PM) {
+//       return { message: "Booking is NOT allowed between Tuesday 8:00 PM and Thursday 12:00 PM (IST)." };
+//     }
+
+//     const nextWednesday = getNextWednesdayNew();  
+//     const startOfDayNextWednesday = new Date(nextWednesday.setHours(0, 0, 0, 0));
+
+//     const isAlreadyBooked = await Booking.findOne({
+//       userId,
+//       meetingDate: {
+//         $gte: startOfDayNextWednesday,
+//         $lt: new Date(startOfDayNextWednesday).setDate(startOfDayNextWednesday.getDate() + 1) // Check only the date, not time
+//       }
+//     });
+
+//     if (isAlreadyBooked) 
+//       return { message : "You have already placed a booking for upcoming Wednesday." };
+
+
+//     await Booking.create({ userId, meetingDate });
+    
+
+//     return {
+//       success: true,
+//       message: "You have successfully placed your booking."
+//     };
+
+//   } catch (error) {
+//     console.log(error);
+//     return { success: false, message: "Something went wrong" };
+//   }
+// };
+
+
+
+const createBooking = async (user, query) => {
   try {
     const userId = user._id;
     const currentTime = moment().tz("Asia/Kolkata");
+
+    const { bookingDate } = query;
+
+    const meetingDate = new Date(bookingDate);
 
     if (!user.location || !user.location.coordinates || user.location.coordinates.length === 0) {
       return { message: "Please provide your location before making a booking." };
@@ -45,15 +107,18 @@ const createBooking = async (user) => {
 
     // Block booking between Tuesday 8 PM and Thursday 12 PM (IST)
     const isTuesdayAfter8PM = currentTime.day() === 2 && currentTime.hour() >= 20; // After 8:00 PM on Tuesday
-    const isBeforeThursday12PM = currentTime.day() === 3 || (currentTime.day() === 4 && currentTime.hour() < 12); // Before 12:00 PM on Thursday
-
-    // Check if the current time is within the restricted time window (Tuesday 8:00 PM to Thursday 12:00 PM)
-    if (isTuesdayAfter8PM || isBeforeThursday12PM) {
-      return { message: "Booking is NOT allowed between Tuesday 8:00 PM and Thursday 12:00 PM (IST)." };
-    }
+    const isBeforeThursday12AM = currentTime.day() === 3 || (currentTime.day() === 4 && currentTime.hour() < 0); // Before 12:00 PM on Thursday
 
     const nextWednesday = getNextWednesdayNew();  
     const startOfDayNextWednesday = new Date(nextWednesday.setHours(0, 0, 0, 0));
+    const nextWeekWednesday = new Date(startOfDayNextWednesday);
+    nextWeekWednesday.setDate(nextWeekWednesday.getDate() + 7); // Add 7 days for next week
+
+    // Block booking for upcoming Wednesday during restricted time
+    if ((isTuesdayAfter8PM || isBeforeThursday12AM) && 
+        (meetingDate >= startOfDayNextWednesday && meetingDate < new Date(startOfDayNextWednesday).setDate(startOfDayNextWednesday.getDate() + 1))) {
+      return { message: "Booking for upcoming Wednesday is NOT allowed between Tuesday 8:00 PM and Thursday 12:00 AM (IST)." };
+    }
 
     const isAlreadyBooked = await Booking.findOne({
       userId,
@@ -67,7 +132,7 @@ const createBooking = async (user) => {
       return { message : "You have already placed a booking for upcoming Wednesday." };
 
 
-    await Booking.create({ userId, meetingDate: getNextWednesdayNew() });
+    await Booking.create({ userId, meetingDate });
     
 
     return {

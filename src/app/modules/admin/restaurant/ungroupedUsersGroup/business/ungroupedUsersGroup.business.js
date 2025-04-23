@@ -8,8 +8,19 @@ const groupUngroupedUsers = async () => {
 
     console.log("==============Running=======================")
 
+    const nextWednesday = getNextWednesdayNew();
+    const startOfDayNextWednesday = new Date(nextWednesday.setHours(0, 0, 0, 0));
+
     try {
-        let pendingBookings = await Booking.find({ status: "pending", temporaryGrouped: false, grouped : false })
+        let pendingBookings = await Booking.find({ 
+            status: "pending", 
+            temporaryGrouped: false, 
+            grouped : false,
+            meetingDate: {
+                $gte: startOfDayNextWednesday,
+                $lt: new Date(startOfDayNextWednesday).setDate(startOfDayNextWednesday.getDate() + 1) // Check only the date, not time
+            }
+         })
             .populate("userId")
             .lean();
     

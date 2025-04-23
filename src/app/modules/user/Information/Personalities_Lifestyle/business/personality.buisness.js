@@ -13,8 +13,11 @@ const submitPersonality = async (body, user) => {
   if (existingHobbies) return { message: "You have already submitted your data" };
 
   const newUserInterest = new Personality({
-    ...body,
-    userId: user._id,
+    groupSetting: body.groupSetting,
+    pets: body.pets, 
+    outingFrequency: body.outingFrequency,
+    weekendActivities: body.weekendActivities,
+    userId: user._id,  //...body,
   });
 
   await newUserInterest.save();
@@ -31,7 +34,7 @@ const getPersonality = async (user) => {
   
   const userInterestData = await Personality
     .findOne({ userId : user._id })
-    .select("Group_Setting Pets You_go_out Spend_Weekends _id");
+    .select("groupSetting pets outingFrequency weekendActivities _id");
 
   if (!userInterestData) {
     return { message : "User interest data not found"};

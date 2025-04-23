@@ -60,14 +60,14 @@ const getGroupsWithRestaurantsNearUser = async (user, params) => {
         const userId = params.id;
 
         // Step 1: Get user location
-        const user = await User.findById(userId);
+        const findUser = await User.findById(userId);
 
-        if (!user) {
+        if (!findUser) {
             return { message: 'User not found' };
         }
 
         // Get the user's location (coordinates)
-        const userLocation = user.location.coordinates;
+        const userLocation = findUser.location.coordinates;
 
         const currentDate = new Date();
         const startOfWeek = new Date(currentDate.setDate(currentDate.getDate() - currentDate.getDay())); // Sunday
@@ -119,7 +119,8 @@ const getGroupsWithRestaurantsNearUser = async (user, params) => {
         const restaurantAssignments = await RestaurantAssignment.find({
             restaurantId: { $in: restaurantIds },
             status: { $ne: "Reject" },
-            meetingDate: { $gte: startOfWeek, $lte: endOfWeek }, // Only consider groups within the current week
+            groupSize: { $ne: 8 },
+            //meetingDate: { $gte: startOfWeek, $lte: endOfWeek }, // Only consider groups within the current week
         })
             .populate('restaurantId');
 
@@ -189,26 +190,62 @@ const assignGroupToSingleUngroupedUser = async (user, query) => {
 }
 
 
-const unassignedUsersGroupListing = async (user, params) => {
+const getAllgroupsExtendedByAdmin = async (user) => {
 
     const meetingDate = getNextWednesdayNew();
 
-    // Set meetingDate range from 00:00:00 to 23:59:59
     const startOfDay = new Date(meetingDate);
     startOfDay.setHours(0, 0, 0, 0);
 
     const endOfDay = new Date(meetingDate);
     endOfDay.setHours(23, 59, 59, 999);
 
-    const data = await UngroupedUsersGroup.find({ meetingDate : { $gte : startOfDay, $lte : endOfDay }});
+    const data = await Group.find({ groupExtendedByAdmin: true, meetingDate: { $gte: startOfDay, $lte: endOfDay } });
 
-    if(!data || data.length === 0) {
-        return { message : "No data found."}
+    if (!data || data.length === 0) {
+        return { message: "No data found." }
     }
 
     return {
         message: msg.success,
         data: data
+    }
+
+}
+
+
+const unassignedUsersGroupListing = async (user, params) => {
+
+    const meetingDate = getNextWednesdayNew();
+
+    const startOfDay = new Date(meetingDate);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const endOfDay = new Date(meetingDate);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const data = await UngroupedUsersGroup.find({ groupAssigned: false, meetingDate: { $gte: startOfDay, $lte: endOfDay } });
+
+    if (!data || data.length === 0) {
+        return { message: "No data found." }
+    }
+
+    return {
+        message: msg.success,
+        data: data
+    }
+}
+
+
+const unassignedUsersGroupData = async (params) => {
+
+    const id = params.id;
+
+    const data = await UngroupedUsersGroup.findById(id).populate("users");
+
+    return {
+        message: msg.success,
+        data
     }
 }
 
@@ -245,7 +282,7 @@ const assignGroupToUngroupedUsersGroupByAdmin = async (user, body, params) => {
 
     await group.save(); // { validateBeforeSave: false }
 
-    await UngroupedUsersGroup.findByIdAndUpdate(id, { groupAssigned : true }, { runValidators : false});
+    await UngroupedUsersGroup.findByIdAndUpdate(id, { groupAssigned: true }, { runValidators: false });
 
     // Update bookings
     await Booking.updateMany(
@@ -274,9 +311,81 @@ const groupsCreatedByAdmin = async (user) => {
 
 }
 
+const getNearbyRestaurants = async (user, params) => {
+
+    const { id : userId } = params;
+
+    const findUser = await User.findById(userId);
+
+    if (!findUser) {
+        return { message: "User not found" };
+    }
+
+    if (!findUser.location || !findUser.location.coordinates || findUser.location.coordinates.length !== 2) {
+        return { message: "User location data is not available" };
+    }
+
+    const userCoordinates = findUser.location.coordinates;
+    const userRadius = 3 * 1000;
+
+    const restaurantsWithin3km = await admin_Restaurant.find({
+        location: {
+            $near: {
+                $geometry: { type: "Point", coordinates: userCoordinates },
+                $maxDistance: userRadius,
+            },
+        },
+        isDelete: false,
+        available: true,
+    });
+
+    if (restaurantsWithin3km.length > 0) {
+        return {
+            message: msg.success,
+            data: restaurantsWithin3km
+        }
+    }
+
+    const userRadius5km = 5 * 1000;
+
+    const restaurantsWithin5km = await admin_Restaurant.find({
+        location: {
+            $near: {
+                $geometry: { type: "Point", coordinates: userCoordinates },
+                $maxDistance: userRadius5km,
+            },
+        },
+        isDelete: false,
+        available: true,
+    });
+
+    if (restaurantsWithin5km.length > 0) {
+        return {
+            message: msg.success,
+            data: restaurantsWithin5km
+        }
+      }
+
+}
+
 const assignRestaurantToUngroupedUsersByAdmin = async (user, query) => {
 
     const { groupId, restaurantId, groupSize, meetingDate } = query;
+
+    //const meetingDate = getNextWednesdayNew();
+
+    const startOfDay = new Date(meetingDate);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const endOfDay = new Date(meetingDate);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const currentDate = new Date();
+    
+    // Check if the current date is greater than the meetingDate
+    if (currentDate > startOfDay) {
+        return { message: "The current date is greater than the meeting date. Restaurant assignment cannot be made." };
+    }
 
     const isGroupAlredayAssigned = await RestaurantAssignment.findOne({ groupId: groupId });
 
@@ -292,7 +401,7 @@ const assignRestaurantToUngroupedUsersByAdmin = async (user, query) => {
         restaurantAssignedBy: "Admin"
     });
 
-    await Group.findByIdAndUpdate(groupId, { restaurantAssigned: true }, { runValidators : false });
+    await Group.findByIdAndUpdate(groupId, { restaurantAssigned: true }, { runValidators: false });
 
     // const group = await Group.findById(groupId);
     // if (!group || !group.users.length) {
@@ -329,9 +438,12 @@ module.exports = {
     getUngroupedUsers,
     getGroupsWithRestaurantsNearUser,
     assignGroupToSingleUngroupedUser,
+    getAllgroupsExtendedByAdmin,
     unassignedUsersGroupListing,
+    unassignedUsersGroupData,
     assignGroupToUngroupedUsersGroupByAdmin,
     groupsCreatedByAdmin,
+    getNearbyRestaurants,
     assignRestaurantToUngroupedUsersByAdmin,
     restaurantAssignedToGroupByAdmin
 };

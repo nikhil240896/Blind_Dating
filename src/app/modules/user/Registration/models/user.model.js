@@ -29,6 +29,7 @@ const UserSchema = new mongoose.Schema(
     State: { type: String },
     City: { type: String },
     Country: { type: String },
+    area: { type: String },
 
     hobbies: [{ type: String, trim: true }],
     mealPreference: { type: String, trim: true }, // "Vegetarian" ,"Non-Vegetarian" ,"Any"

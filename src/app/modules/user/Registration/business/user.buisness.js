@@ -270,6 +270,7 @@ const getCountries = async () => {
   return { success: true, msg: 'Countries Data', data: countries };
 
 }
+
 const getState = async (query) => {
 
   const { countryCode } = query;
@@ -277,11 +278,16 @@ const getState = async (query) => {
   return { success: true, msg: 'Sate Data', data: states };
 
 }
+
 const getCity = async (query) => {
 
-  const { countryCode, stateCode } = query;
+  const { countryCode = "IN", stateCode = "KA" } = query;
+
+  // const validCountryCode = countryCode || "IN";
+  // const validStateCode = stateCode || "KA";
+
   const cities = City.getCitiesOfState(countryCode, stateCode);
-  return { success: true, msg: 'Sate Data', data: cities };
+  return { success: true, msg: 'City Data', data: cities };
 
 }
 
